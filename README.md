@@ -1,0 +1,43 @@
+# Jasbir Dairy website
+
+The site uses HTML, CSS, and vanilla JavaScript. The `site` folder contains everything you need to publish. Hosted Google Fonts have system fallbacks, and all photos and icons ship with the site.
+
+## 1. Preview on your computer
+
+Open [`site/index.html`](site/index.html) in a browser. For a preview closer to the hosted site, open PowerShell in the `jasbir-dairy` folder and run this command if Python is installed.
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell to stop the server.
+
+## 2. Review the customer experience
+
+1. Check the hours, address, and delivery details on a phone and a computer. The directions button searches Google Maps with your shop name and full address. Replace its URL in `index.html` if you have a verified shop pin.
+2. Check the English and Hindi versions. Use the category buttons and search for a product such as `Paneer` or `पनीर`.
+3. Add items, open the order list, and change a quantity and unit. Click **Send via WhatsApp** and check the draft, which goes to **+91 93013 79366**. Sending the message takes place in WhatsApp.
+4. Check that **Call the shop** opens your phone dialer with **+91 88397 79431**.
+
+The public site directs customers to the shop for current prices. Suggested units in the order list are editable by customers. Language and order selections are saved in the current browser.
+
+## 3. Publish on a free Netlify URL
+
+1. Sign in to Netlify under the account you want to own the site. Choose the Free plan. [Netlify pricing](https://www.netlify.com/pricing/)
+2. Open Netlify Drop and drag in the **`site` folder**. It contains `index.html` directly, along with the scripts, styles, and assets. [Netlify Drop](https://app.netlify.com/drop)
+3. Open the published HTTPS address ending in `.netlify.app`. You can customize the project name in Netlify to obtain a shorter address if your chosen name is available. [Netlify Drop quickstart](https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/)
+4. Repeat the checks in step 2 on the public URL before sharing it with customers.
+
+## 4. Maintain the site
+
+- Change the product list and Hindi translations in [`site/catalog.js`](site/catalog.js).
+- Edit shop details and contact links in [`site/index.html`](site/index.html). If the WhatsApp number changes, update `shopWhatsApp` in [`site/app.js`](site/app.js) as well. Update the address, hours, and phone in the structured data at the top of the HTML whenever those details change.
+- Replace images in `site/assets` or adjust the layout in [`site/styles.css`](site/styles.css). The storefront and shop-sign photos are yours. The homepage and category food photos are illustrative and can be replaced with product photos from your shop.
+- Preview edits, then drag the updated `site` folder into the **Deploys** area of your existing Netlify project to keep the same address. [Netlify manual deploys](https://docs.netlify.com/deploy/create-deploys/)
+
+## 5. Connect a custom domain later
+
+1. Register the domain in your own account with a domain registrar.
+2. Open **Domain management** for the existing Netlify project and add the custom domain. Select your primary domain if you also connect a `www` address.
+3. Follow the DNS instructions shown in Netlify. If your registrar manages DNS, copy the exact records Netlify supplies into the registrar's DNS settings.
+4. After Netlify verifies the DNS and provisions HTTPS, open the new address on your phone and check the call, WhatsApp, and map links again. [Netlify custom-domain guide](https://docs.netlify.com/manage/domains/manage-domains/assign-a-domain-to-your-site-app/)

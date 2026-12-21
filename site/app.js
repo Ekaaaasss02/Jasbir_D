@@ -1,0 +1,308 @@
+const shopWhatsApp = 'https://wa.me/919301379366';
+const productsById = new Map(products.map(product => [product.id, product]));
+const categoryById = new Map(categories.map(category => [category.id, category]));
+const quantityPattern = /^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/;
+const pageSize = 8;
+
+function readSaved(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // The order still works for the current visit if browser storage is unavailable.
+  }
+}
+
+function isValidQuantity(value) {
+  return quantityPattern.test(value) && Number(value) > 0 && Number(value) <= 9999;
+}
+
+const savedOrder = readSaved('jd-order', []);
+const order = new Map();
+if (Array.isArray(savedOrder)) {
+  for (const entry of savedOrder) {
+    if (!entry || !productsById.has(entry.id) || !Object.hasOwn(units, entry.unit)
+      || !isValidQuantity(entry.quantity)) continue;
+    order.set(entry.id, { quantity: String(entry.quantity), unit: entry.unit });
+  }
+}
+
+const state = {
+  language: readSaved('jd-language', 'en') === 'hi' ? 'hi' : 'en',
+  category: 'all',
+  showAll: false
+};
+
+const languageButton = document.querySelector('#language');
+const categoryCards = document.querySelector('#category-cards');
+const filters = document.querySelector('#filters');
+const productGrid = document.querySelector('#product-grid');
+const search = document.querySelector('#search');
+const showMore = document.querySelector('#show-more');
+const orderDialog = document.querySelector('#order-dialog');
+const orderItems = document.querySelector('#order-items');
+const orderForm = document.querySelector('#order-form');
+const sendOrder = document.querySelector('#send-order');
+const notice = document.querySelector('#notice');
+let noticeTimer;
+
+function translate(key) {
+  return text[key][state.language === 'en' ? 0 : 1];
+}
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function icon(name) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const graphic = document.createElementNS(namespace, 'svg');
+  const use = document.createElementNS(namespace, 'use');
+  graphic.setAttribute('class', 'icon');
+  graphic.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#i-' + name);
+  graphic.append(use);
+  return graphic;
+}
+
+function updateLanguage() {
+  document.documentElement.lang = state.language;
+  document.title = translate('pageTitle');
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = translate(node.dataset.text);
+  }
+  for (const [attribute, key] of [['aria-label', 'label'], ['placeholder', 'placeholder'], ['alt', 'alt']]) {
+    for (const node of document.querySelectorAll('[data-' + key + ']')) {
+      node.setAttribute(attribute, translate(node.dataset[key]));
+    }
+  }
+  const english = state.language === 'en';
+  languageButton.textContent = english ? 'हिन्दी' : 'English';
+  languageButton.lang = english ? 'hi' : 'en';
+  languageButton.setAttribute('aria-label', english ? 'वेबसाइट हिंदी में देखें' : 'View website in English');
+  renderCategories();
+  renderFilters();
+  renderProducts();
+  renderOrder();
+}
+
+function renderCategories() {
+  categoryCards.replaceChildren(...categories.map(category => {
+    const card = element('a', 'category-card');
+    const photo = element('img');
+    photo.src = 'assets/' + category.image + '.webp';
+    photo.alt = '';
+    photo.width = 650;
+    photo.height = 431;
+    photo.decoding = 'async';
+    card.href = '#browse';
+    card.dataset.category = category.id;
+    const caption = element('span', 'category-caption');
+    caption.append(element('strong', '', category[state.language]), icon('diagonal'));
+    card.append(photo, caption);
+    return card;
+  }));
+}
+
+function renderFilters() {
+  const options = [{ id: 'all', [state.language]: translate('all') }, ...categories];
+  filters.replaceChildren(...options.map(category => {
+    const button = element('button', 'filter', category[state.language]);
+    button.type = 'button';
+    button.dataset.category = category.id;
+    button.setAttribute('aria-pressed', category.id === state.category);
+    return button;
+  }));
+}
+
+function normalizeSearch(value) {
+  return value.normalize('NFC').toLowerCase().trim();
+}
+
+function renderProducts() {
+  const query = normalizeSearch(search.value);
+  const matching = products.filter(product => {
+    const inCategory = state.category === 'all' || product.category === state.category;
+    return inCategory && [product.en, product.hi].some(name => normalizeSearch(name).includes(query));
+  });
+  const visible = state.showAll ? matching : matching.slice(0, pageSize);
+  productGrid.replaceChildren(...visible.map(product => {
+    const row = element('li', 'product-item');
+    const details = element('div');
+    const title = element('h4', '', product[state.language]);
+    const category = element('p', '', categoryById.get(product.category)[state.language]);
+    details.append(title, category);
+    const addButton = element('button', 'add-button');
+    addButton.type = 'button';
+    addButton.dataset.product = product.id;
+    addButton.setAttribute('aria-label', translate('add') + ' ' + product[state.language]);
+    addButton.append(icon('plus'), element('span', '', translate('add')));
+    row.append(details, addButton);
+    return row;
+  }));
+  document.querySelector('#empty-products').hidden = matching.length > 0;
+  document.querySelector('#result-status').textContent = matching.length + ' ' + translate(matching.length === 1 ? 'item' : 'items');
+  showMore.hidden = state.showAll || matching.length <= pageSize;
+  showMore.textContent = translate('showMore') + ' (' + matching.length + ')';
+}
+
+function saveOrder() {
+  save('jd-order', [...order].map(([id, entry]) => ({ id, ...entry })));
+  for (const button of document.querySelectorAll('[data-open-order]')) {
+    button.querySelector('[data-order-count]').textContent = order.size;
+    button.setAttribute('aria-label', translate('orderList') + ' (' + order.size + ')');
+  }
+}
+
+function validQuantity(input) {
+  input.setCustomValidity(isValidQuantity(input.value) || input.value === '' ? '' : translate('quantityRange'));
+}
+
+function renderOrder() {
+  const rows = [...order].map(([id, entry]) => {
+    const product = productsById.get(id);
+    const name = product[state.language];
+    const row = element('li', 'order-item');
+    row.dataset.product = id;
+    const title = element('strong', 'order-name', name);
+    const quantityLabel = element('label', 'quantity-label');
+    const quantity = element('input', 'quantity');
+    quantity.required = true;
+    quantity.inputMode = 'decimal';
+    quantity.maxLength = 8;
+    quantity.value = entry.quantity;
+    quantity.setAttribute('aria-label', translate('quantity') + ' — ' + name);
+    quantityLabel.append(element('span', '', translate('quantity')), quantity);
+    const unitLabel = element('label', 'quantity-label');
+    const unit = element('select', 'unit');
+    unit.setAttribute('aria-label', translate('unit') + ' — ' + name);
+    for (const [value, display] of Object.entries(units)) {
+      const option = element('option', '', display[state.language]);
+      option.value = value;
+      unit.append(option);
+    }
+    unit.value = entry.unit;
+    unitLabel.append(element('span', '', translate('unit')), unit);
+    const remove = element('button', 'icon-button remove-button');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', translate('remove') + ' ' + name);
+    remove.append(icon('close'));
+    row.append(title, quantityLabel, unitLabel, remove);
+    return row;
+  });
+  orderItems.replaceChildren(...rows);
+  document.querySelector('#order-empty').hidden = order.size > 0;
+  sendOrder.disabled = order.size === 0;
+  saveOrder();
+}
+
+function selectCategory(id) {
+  state.category = id;
+  state.showAll = false;
+  for (const filter of filters.children) {
+    filter.setAttribute('aria-pressed', filter.dataset.category === id);
+  }
+  renderProducts();
+}
+
+languageButton.addEventListener('click', () => {
+  state.language = state.language === 'en' ? 'hi' : 'en';
+  save('jd-language', state.language);
+  updateLanguage();
+});
+
+categoryCards.addEventListener('click', event => {
+  const card = event.target.closest('[data-category]');
+  if (card) {
+    search.value = '';
+    selectCategory(card.dataset.category);
+  }
+});
+
+filters.addEventListener('click', event => {
+  const button = event.target.closest('[data-category]');
+  if (button) selectCategory(button.dataset.category);
+});
+
+search.addEventListener('input', () => {
+  state.showAll = false;
+  renderProducts();
+});
+
+showMore.addEventListener('click', () => {
+  state.showAll = true;
+  renderProducts();
+  productGrid.children[pageSize]?.querySelector('button').focus();
+});
+
+productGrid.addEventListener('click', event => {
+  const button = event.target.closest('[data-product]');
+  if (!button) return;
+  const product = productsById.get(button.dataset.product);
+  const entry = order.get(product.id);
+  const quantity = entry ? Math.min(Number(entry.quantity) + 1, 9999) : 1;
+  order.set(product.id, { quantity: String(Number(quantity.toFixed(3))), unit: entry?.unit ?? product.unit });
+  renderOrder();
+  notice.textContent = product[state.language] + ' · ' + translate('added');
+  notice.classList.add('visible');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => notice.classList.remove('visible'), 3400);
+});
+
+for (const button of document.querySelectorAll('[data-open-order]')) {
+  button.addEventListener('click', () => orderDialog.showModal());
+}
+
+orderDialog.addEventListener('click', event => {
+  if (event.target !== orderDialog) return;
+  const rect = orderDialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+    orderDialog.close();
+  }
+});
+
+orderItems.addEventListener('click', event => {
+  if (!event.target.closest('.remove-button')) return;
+  const row = event.target.closest('.order-item');
+  const next = row.nextElementSibling ?? row.previousElementSibling;
+  order.delete(row.dataset.product);
+  renderOrder();
+  const focusTarget = next
+    ? [...orderItems.children].find(item => item.dataset.product === next.dataset.product)?.querySelector('.remove-button')
+    : orderDialog.querySelector('[autofocus]');
+  focusTarget?.focus();
+});
+
+orderItems.addEventListener('input', event => {
+  const row = event.target.closest('.order-item');
+  if (!row) return;
+  const entry = order.get(row.dataset.product);
+  if (event.target.matches('.quantity')) {
+    validQuantity(event.target);
+    if (isValidQuantity(event.target.value)) entry.quantity = event.target.value;
+  } else if (event.target.matches('.unit')) {
+    entry.unit = event.target.value;
+  }
+  saveOrder();
+});
+
+orderForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!order.size) return;
+  const lines = [...order].map(([id, entry]) =>
+    '• ' + productsById.get(id)[state.language] + ' — ' + entry.quantity + ' ' + units[entry.unit][state.language]);
+  const message = [translate('messageIntro'), '', ...lines, '', translate('messageEnd')].join('\n');
+  window.open(shopWhatsApp + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+});
+
+updateLanguage();
