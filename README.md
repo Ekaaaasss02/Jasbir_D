@@ -1,16 +1,16 @@
 # Jasbir Dairy website
 
-The site uses HTML, CSS, and vanilla JavaScript. The `site` folder contains everything you need to publish. Hosted Google Fonts have system fallbacks, and all photos and icons ship with the site.
+The site uses HTML, CSS, and JavaScript. The `site` folder contains everything you need to publish, including the food photos and a local copy of Three.js for the 3D showcase. Hosted Google Fonts have system fallbacks.
 
 ## 1. Preview on your computer
 
-Open [`site/index.html`](site/index.html) in a browser. For a preview closer to the hosted site, open PowerShell in the `jasbir-dairy` folder and run this command if Python is installed.
+Open PowerShell in the `jasbir-dairy` folder and run this command if Python is installed. Serving the site over HTTP lets the browser load the 3D module.
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell to stop the server.
+Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell to stop the server. You can also open [`site/index.html`](site/index.html) directly for the photographic version. Browsers without WebGL 2 also get the photographic homepage.
 
 ## 2. Review the customer experience
 
@@ -18,6 +18,7 @@ Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell 
 2. Check the English and Hindi versions. Use the category buttons and search for a product such as `Paneer` or `पनीर`.
 3. Add items, open the order list, and change a quantity and unit. Click **Send via WhatsApp** and check the draft, which goes to **+91 93013 79366**. Sending the message takes place in WhatsApp.
 4. Check that **Call the shop** opens your phone dialer with **+91 88397 79431**.
+5. Switch between **Dairy** and **Mithai** in the 3D showcase. Check drag rotation, the arrow buttons, and **Reset**.
 
 The public site directs customers to the shop for current prices. Suggested units in the order list are editable by customers. Language and order selections are saved in the current browser.
 

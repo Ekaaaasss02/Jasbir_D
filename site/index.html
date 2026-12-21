@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="catalog.js"></script>
   <script defer src="app.js"></script>
+  <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -95,6 +96,24 @@
             <a class="button button-outline" href="#products"><span data-text="explore">Explore products</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
+        <section class="showcase" id="showcase" aria-labelledby="showcase-title" hidden>
+          <div class="showcase-header">
+            <h2 id="showcase-title" data-text="showcaseTitle">Explore in 3D</h2>
+            <div class="showcase-options" role="group" aria-label="Choose a display" data-label="showcaseOptions">
+              <button type="button" data-scene="dairy" data-text="showcaseDairy" aria-pressed="true">Dairy</button>
+              <button type="button" data-scene="sweets" data-text="showcaseSweets" aria-pressed="false">Mithai</button>
+            </div>
+          </div>
+          <div class="showcase-view" id="showcase-view" aria-hidden="true"></div>
+          <div class="showcase-footer">
+            <p data-text="showcaseHint">Drag or use the arrows to rotate</p>
+            <div class="showcase-controls" role="group" aria-label="Rotate the display" data-label="showcaseRotate">
+              <button type="button" data-turn="-1" data-label="showcaseLeft" aria-label="Rotate left"><svg class="icon turn-left" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <button type="button" data-turn="1" data-label="showcaseRight" aria-label="Rotate right"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <button type="button" data-reset-view data-text="showcaseReset">Reset</button>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
     <section class="service-strip" aria-label="Shop services" data-label="services">
