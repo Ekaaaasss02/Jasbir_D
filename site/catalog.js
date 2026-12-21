@@ -106,6 +106,7 @@ const text = {
   storyBody: ['Jasbir Singh founded Jasbir Dairy in 1969. Today, our family shop in South Civil Lines serves Jabalpur with milk, dairy staples, and traditional mithai for everyday meals and celebrations.', 'जसबीर सिंह ने 1969 में जसबीर डेयरी की स्थापना की। आज साउथ सिविल लाइंस स्थित हमारी पारिवारिक दुकान जबलपुर में रोज़ के खाने और त्योहारों के लिए दूध, डेयरी उत्पाद और पारंपरिक मिठाइयाँ उपलब्ध कराती है।'],
   storyPhotoCaption: ['Our storefront at Carvas Market, Jabalpur', 'कारवास मार्केट, जबलपुर में हमारी दुकान'],
   storefrontAlt: ['The gold Jasbir Dairy storefront sign in Jabalpur', 'जबलपुर में जसबीर डेयरी का सुनहरा साइनबोर्ड'],
+  storyLogoAlt: ["Jasbir Dairy's gold JD splash emblem", 'जसबीर डेयरी का सुनहरा JD लोगो'],
   visitShop: ['Visit the shop', 'दुकान पर आएँ'],
   contactEyebrow: ['CONTACT & DELIVERY', 'संपर्क और डिलीवरी'],
   visitTitle: ['Visit or order from Jasbir Dairy', 'जसबीर डेयरी आएँ या ऑर्डर करें'],
