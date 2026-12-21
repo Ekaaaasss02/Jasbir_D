@@ -74,6 +74,10 @@ const catalogBackend = (() => {
     return request('/auth/v1/logout?scope=local', { method: 'POST', token });
   }
 
+  function changePassword(token, password) {
+    return request('/auth/v1/user', { method: 'PUT', token, body: { password } });
+  }
+
   function matchingRow(product) {
     return '/rest/v1/jd_products?id=eq.' + encodeURIComponent(product.id)
       + '&revision=eq.' + encodeURIComponent(product.revision);
@@ -118,5 +122,5 @@ const catalogBackend = (() => {
     return path;
   }
 
-  return { configured, list, get, photo, signIn, signOut, write, remove, upload };
+  return { configured, list, get, photo, signIn, signOut, changePassword, write, remove, upload };
 })();

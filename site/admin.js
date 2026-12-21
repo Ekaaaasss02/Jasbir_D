@@ -5,6 +5,8 @@ const list = document.querySelector('#admin-items');
 const signOutButton = document.querySelector('#sign-out');
 const notice = document.querySelector('#admin-notice');
 const preview = document.querySelector('#admin-preview');
+const passwordForm = document.querySelector('#change-password');
+const passwordStatus = document.querySelector('#password-status');
 let accessToken;
 let editing;
 let busy = false;
@@ -17,8 +19,10 @@ function loggedIn(value) {
   login.hidden = value;
   panel.hidden = !value;
   signOutButton.hidden = !value;
+  passwordForm.hidden = !value;
   if (!value) {
     editor.reset();
+    passwordForm.reset();
     editing = undefined;
     list.replaceChildren();
   }
@@ -122,6 +126,29 @@ login.addEventListener('submit', event => {
     message('');
     await refresh();
   }, 'Could not sign in or load the catalog. Check your credentials and connection.');
+});
+
+passwordForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!accessToken) return;
+  const password = passwordForm.elements.password.value;
+  const confirmation = passwordForm.elements.confirmation.value;
+  if (password !== confirmation) {
+    passwordStatus.textContent = 'The passwords must match.';
+    return;
+  }
+  run(async () => {
+    passwordStatus.textContent = '';
+    try {
+      await catalogBackend.changePassword(accessToken, password);
+      passwordStatus.textContent = 'Password updated. Use your new password the next time you sign in.';
+    } catch (error) {
+      passwordStatus.textContent = 'Could not update the password. Sign in again if your session has expired.';
+      throw error;
+    } finally {
+      passwordForm.reset();
+    }
+  }, 'Could not update the password.');
 });
 
 signOutButton.addEventListener('click', () => run(async () => {

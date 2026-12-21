@@ -50,6 +50,13 @@
         <button class="button button-primary" type="submit">Save product</button>
       </form>
     </div>
+    <form id="change-password" class="admin-card" hidden>
+      <h2>Change your password</h2>
+      <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+      <label>Confirm new password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button class="button button-light" type="submit">Update password</button>
+      <p id="password-status" role="status"></p>
+    </form>
   </main>
 </body>
 </html>
