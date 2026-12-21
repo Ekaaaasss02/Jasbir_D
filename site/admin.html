@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Catalog admin | Jasbir Dairy</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="catalog-pages.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="backend-config.js"></script>
+  <script defer src="catalog-api.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell subpage-header">
+      <a class="wordmark" href="index.html"><span class="monogram" aria-hidden="true">JD</span><span><strong>Jasbir Dairy</strong><small>SINCE 1969</small></span></a>
+      <button class="button button-outline" id="sign-out" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="shell section-space admin">
+    <h1>Catalog admin</h1>
+    <p id="admin-notice" role="status"></p>
+    <form id="login" class="admin-card" hidden>
+      <h2>Sign in</h2>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-primary" type="submit">Sign in</button>
+    </form>
+    <div id="admin-panel" class="admin-panel" hidden>
+      <section class="admin-card">
+        <h2>Products</h2>
+        <button class="button button-light" id="new-product" type="button">Add product</button>
+        <ul id="admin-items" class="admin-items"></ul>
+      </section>
+      <form id="product-form" class="admin-card">
+        <h2 id="editor-title">Add product</h2>
+        <label>English name<input name="en" maxlength="100" required></label>
+        <label>Hindi name<input name="hi" maxlength="100" lang="hi" required></label>
+        <div class="field-row">
+          <label>Category<select name="category" required></select></label>
+          <label>Order unit<select name="unit" required></select></label>
+        </div>
+        <label>English description<textarea name="description_en" maxlength="1200" rows="3"></textarea></label>
+        <label>Hindi description<textarea name="description_hi" maxlength="1200" lang="hi" rows="3"></textarea></label>
+        <label>Product photo <small>JPEG, PNG, or WebP up to 5 MB</small><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <img id="admin-preview" class="admin-preview" alt="" hidden>
+        <button class="button button-primary" type="submit">Save product</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

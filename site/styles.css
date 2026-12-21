@@ -134,6 +134,10 @@ h3 { font-size: clamp(1.45rem, 2.4vw, 2.05rem); line-height: 1.22; font-weight: 
 .product-item { display: flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 80px; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #fffdf8; }
 .product-item h4 { line-height: 1.25; font-size: .94rem; }
 .product-item p { margin-top: 5px; color: var(--muted); font-size: .75rem; }
+.product-link { text-decoration: underline; text-decoration-color: #aa8b5c; text-underline-offset: 3px; }
+.product-link:hover { color: var(--gold-dark); }
+.product-card-details { min-width: 0; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.product-thumbnail { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border-radius: 5px; background: #f1e8d8; }
 .add-button { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 40px; padding: 5px 8px; border: 1px solid #e0d0b5; border-radius: 6px; background: #f9f0df; color: #664719; font-size: .79rem; font-weight: 700; }
 .add-button .icon { width: 15px; height: 15px; }
 .add-button:hover { background: #f3dfb9; }

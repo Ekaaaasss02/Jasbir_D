@@ -37,9 +37,11 @@ The GitHub Actions workflow publishes the `site` folder when website changes rea
 
 ## 4. Maintain the site
 
-- Change the product list and Hindi translations in [`site/catalog.js`](site/catalog.js).
+The customer product pages and admin dashboard use the existing GitHub Pages site. Connect Supabase once to edit the public catalog and upload photos from the dashboard. [Catalog backend setup](backend/README.md)
+
+- Edit products in the admin dashboard once the backend is connected. [`site/catalog.js`](site/catalog.js) provides the initial product list and customer interface translations.
 - Edit shop details and contact links in [`site/index.html`](site/index.html). If the WhatsApp number changes, update `shopWhatsApp` in [`site/app.js`](site/app.js) as well. Update the address, hours, and phone in the structured data at the top of the HTML whenever those details change.
-- Replace images in `site/assets` or adjust the layout in [`site/styles.css`](site/styles.css). The storefront and shop-sign photos are yours. The homepage and category food photos are illustrative and can be replaced with product photos from your shop.
+- Replace images in `site/assets` or adjust the layout in [`site/styles.css`](site/styles.css). The storefront and shop-sign photos are yours. Homepage, category, and initial product photos are illustrative. An uploaded shop photo takes priority over the initial illustration.
 - Preview edits, then drag the updated `site` folder into the **Deploys** area of your existing Netlify project to keep the same address. [Netlify manual deploys](https://docs.netlify.com/deploy/create-deploys/)
 
 ## 5. Connect a custom domain later

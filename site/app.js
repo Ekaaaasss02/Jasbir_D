@@ -1,5 +1,7 @@
 const shopWhatsApp = 'https://wa.me/919301379366';
-const productsById = new Map(products.map(product => [product.id, product]));
+let catalogProducts = [];
+let catalogStatus = '';
+const productsById = new Map();
 const categoryById = new Map(categories.map(category => [category.id, category]));
 const quantityPattern = /^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/;
 const pageSize = 8;
@@ -26,11 +28,13 @@ function isValidQuantity(value) {
 
 const savedOrder = readSaved('jd-order', []);
 const order = new Map();
-if (Array.isArray(savedOrder)) {
-  for (const entry of savedOrder) {
-    if (!entry || !productsById.has(entry.id) || !Object.hasOwn(units, entry.unit)
-      || !isValidQuantity(entry.quantity)) continue;
-    order.set(entry.id, { quantity: String(entry.quantity), unit: entry.unit });
+function restoreOrder() {
+  if (Array.isArray(savedOrder)) {
+    for (const entry of savedOrder) {
+      if (!entry || !productsById.has(entry.id) || !Object.hasOwn(units, entry.unit)
+        || !isValidQuantity(entry.quantity)) continue;
+      order.set(entry.id, { quantity: String(entry.quantity), unit: entry.unit });
+    }
   }
 }
 
@@ -93,7 +97,7 @@ function updateLanguage() {
   renderCategories();
   renderFilters();
   renderProducts();
-  renderOrder();
+  if (!catalogStatus) renderOrder();
 }
 
 function renderCategories() {
@@ -131,17 +135,28 @@ function normalizeSearch(value) {
 
 function renderProducts() {
   const query = normalizeSearch(search.value);
-  const matching = products.filter(product => {
+  const matching = catalogProducts.filter(product => {
     const inCategory = state.category === 'all' || product.category === state.category;
     return inCategory && [product.en, product.hi].some(name => normalizeSearch(name).includes(query));
   });
   const visible = state.showAll ? matching : matching.slice(0, pageSize);
   productGrid.replaceChildren(...visible.map(product => {
     const row = element('li', 'product-item');
-    const details = element('div');
-    const title = element('h4', '', product[state.language]);
+    const details = element('div', 'product-card-details');
+    const thumbnail = element('img', 'product-thumbnail');
+    thumbnail.src = catalogBackend.photo(product);
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    thumbnail.width = 48;
+    thumbnail.height = 48;
+    const names = element('div');
+    const title = element('h4');
+    const link = element('a', 'product-link', product[state.language]);
+    link.href = 'product.html?id=' + encodeURIComponent(product.id);
+    title.append(link);
     const category = element('p', '', categoryById.get(product.category)[state.language]);
-    details.append(title, category);
+    names.append(title, category);
+    details.append(thumbnail, names);
     const addButton = element('button', 'add-button');
     addButton.type = 'button';
     addButton.dataset.product = product.id;
@@ -150,7 +165,10 @@ function renderProducts() {
     row.append(details, addButton);
     return row;
   }));
-  document.querySelector('#empty-products').hidden = matching.length > 0;
+  const message = document.querySelector('#catalog-message');
+  message.hidden = !catalogStatus;
+  message.textContent = catalogStatus ? translate(catalogStatus) : '';
+  document.querySelector('#empty-products').hidden = Boolean(catalogStatus) || matching.length > 0;
   document.querySelector('#result-status').textContent = matching.length + ' ' + translate(matching.length === 1 ? 'item' : 'items');
   showMore.hidden = state.showAll || matching.length <= pageSize;
   showMore.textContent = translate('showMore') + ' (' + matching.length + ')';
@@ -248,7 +266,10 @@ showMore.addEventListener('click', () => {
 productGrid.addEventListener('click', event => {
   const button = event.target.closest('[data-product]');
   if (!button) return;
-  const product = productsById.get(button.dataset.product);
+  addToOrder(productsById.get(button.dataset.product));
+});
+
+function addToOrder(product) {
   const entry = order.get(product.id);
   const quantity = entry ? Math.min(Number(entry.quantity) + 1, 9999) : 1;
   order.set(product.id, { quantity: String(Number(quantity.toFixed(3))), unit: entry?.unit ?? product.unit });
@@ -257,7 +278,7 @@ productGrid.addEventListener('click', event => {
   notice.classList.add('visible');
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => notice.classList.remove('visible'), 3400);
-});
+}
 
 for (const button of document.querySelectorAll('[data-open-order]')) {
   button.addEventListener('click', () => orderDialog.showModal());
@@ -305,4 +326,31 @@ orderForm.addEventListener('submit', event => {
   window.open(shopWhatsApp + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
 });
 
-updateLanguage();
+async function startCatalog() {
+  catalogStatus = 'loadingCatalog';
+  updateLanguage();
+  try {
+    catalogProducts = await catalogBackend.list();
+  } catch {
+    catalogStatus = 'catalogUnavailable';
+    updateLanguage();
+    return;
+  }
+  catalogStatus = '';
+  for (const product of catalogProducts) productsById.set(product.id, product);
+  restoreOrder();
+  updateLanguage();
+  const url = new URL(location.href);
+  const id = url.searchParams.get('add');
+  if (id !== null) {
+    url.searchParams.delete('add');
+    history.replaceState(null, '', url);
+    const product = productsById.get(id);
+    if (product) {
+      addToOrder(product);
+      if (!orderDialog.open) orderDialog.showModal();
+    }
+  }
+}
+
+startCatalog();

@@ -1,0 +1,122 @@
+const catalogBackend = (() => {
+  const url = backendConfig.url.trim().replace(/\/$/, '');
+  const key = backendConfig.publishableKey.trim();
+  const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)
+    && /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+  const columns = 'id,category,en,hi,unit,description_en,description_hi,image_path,revision,position';
+  const mimeExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const illustratedProducts = new Set(products.map(product => product.id));
+
+  async function request(path, { token, method = 'GET', body, type, prefer } = {}) {
+    const headers = { apikey: key };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (body) headers['Content-Type'] = type ?? 'application/json';
+    if (prefer) headers.Prefer = prefer;
+    const response = await fetch(url + path, {
+      method, headers, body: body && (type ? body : JSON.stringify(body)),
+      cache: 'no-store', signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      const error = new Error('Catalog request failed');
+      error.status = response.status;
+      throw error;
+    }
+    if (response.status === 204) return null;
+    return response.json();
+  }
+
+  async function list() {
+    if (!configured) return products;
+    const items = [];
+    const limit = 100;
+    for (let offset = 0; ; offset += limit) {
+      const page = await request('/rest/v1/jd_products?select=' + columns
+        + '&order=position.asc,id.asc&limit=' + limit + '&offset=' + offset);
+      items.push(...page);
+      if (page.length < limit) return items;
+    }
+  }
+
+  async function get(id) {
+    if (!configured) return products.find(product => product.id === id);
+    const rows = await request('/rest/v1/jd_products?select=' + columns + '&id=eq.' + encodeURIComponent(id));
+    return rows[0];
+  }
+
+  function photo(product) {
+    const path = product.image_path;
+    if (configured && /^[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path ?? '')) {
+      return url + '/storage/v1/object/public/jd-product-photos/' + path;
+    }
+    if (illustratedProducts.has(product.id)) return 'assets/products/' + product.id + '.webp';
+    const category = categories.find(item => item.id === product.category);
+    return 'assets/' + category.image + '.webp';
+  }
+
+  async function signIn(email, password) {
+    const session = await request('/auth/v1/token?grant_type=password', {
+      method: 'POST', body: { email, password }
+    });
+    const token = session.access_token;
+    try {
+      const allowed = await request('/rest/v1/rpc/jd_is_admin', {
+        method: 'POST', token, body: {}
+      });
+      if (allowed !== true) throw Error('Account is not a catalog administrator');
+      return token;
+    } catch (error) {
+      await signOut(token).catch(() => {});
+      throw error;
+    }
+  }
+
+  function signOut(token) {
+    return request('/auth/v1/logout?scope=local', { method: 'POST', token });
+  }
+
+  function matchingRow(product) {
+    return '/rest/v1/jd_products?id=eq.' + encodeURIComponent(product.id)
+      + '&revision=eq.' + encodeURIComponent(product.revision);
+  }
+
+  async function write(token, values, existing) {
+    const rows = await request(existing ? matchingRow(existing) : '/rest/v1/jd_products', {
+      method: existing ? 'PATCH' : 'POST', token, body: values, prefer: 'return=representation'
+    });
+    return rows[0];
+  }
+
+  async function remove(token, existing) {
+    const rows = await request(matchingRow(existing), {
+      method: 'DELETE', token, prefer: 'return=representation'
+    });
+    return rows.length === 1;
+  }
+
+  async function upload(token, file) {
+    if (!Object.hasOwn(mimeExtensions, file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      throw Error('Choose a JPEG, PNG, or WebP photo up to 5 MB.');
+    }
+    const object = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1600 / Math.max(object.width, object.height));
+    canvas.width = Math.max(1, Math.round(object.width * scale));
+    canvas.height = Math.max(1, Math.round(object.height * scale));
+    try {
+      canvas.getContext('2d').drawImage(object, 0, 0, canvas.width, canvas.height);
+    } finally {
+      object.close();
+    }
+    const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .88));
+    if (!image || image.type !== 'image/webp' || image.size > 5 * 1024 * 1024) {
+      throw Error('Could not prepare the photo for upload.');
+    }
+    const path = crypto.randomUUID() + '.webp';
+    await request('/storage/v1/object/jd-product-photos/' + path, {
+      method: 'POST', token, body: image, type: image.type
+    });
+    return path;
+  }
+
+  return { configured, list, get, photo, signIn, signOut, write, remove, upload };
+})();

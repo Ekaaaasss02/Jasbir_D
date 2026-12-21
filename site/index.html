@@ -16,6 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script defer src="catalog.js"></script>
+  <script defer src="backend-config.js"></script>
+  <script defer src="catalog-api.js"></script>
   <script defer src="app.js"></script>
   <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
@@ -140,6 +142,7 @@
         </div>
         <div class="filters" id="filters" role="group" aria-label="Filter products" data-label="filterProducts"></div>
         <p class="sr-only" id="result-status" role="status"></p>
+        <p id="catalog-message" role="status" hidden></p>
         <ul class="product-grid" id="product-grid" aria-labelledby="catalog-title"></ul>
         <p id="empty-products" class="empty-products" hidden data-text="noProducts">No matching products. Try a different search or category.</p>
         <div class="catalog-bottom"><button class="button button-light" type="button" id="show-more" hidden></button></div>
@@ -191,6 +194,7 @@
     <div class="shell footer-inner">
       <a class="wordmark" href="#home" aria-label="Jasbir Dairy home" data-label="home"><span class="monogram" aria-hidden="true">JD</span><span><strong data-text="brand">Jasbir Dairy</strong><small data-text="brandSince">SINCE 1969</small></span></a>
       <p data-text="footerLocation">Carvas Market, South Civil Lines, Jabalpur</p>
+      <a class="text-link" href="admin.html" data-text="adminLink">Admin</a>
       <a class="text-link" href="https://wa.me/919301379366" target="_blank" rel="noopener"><span data-text="whatsapp">WhatsApp</span><svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
     </div>
   </footer>
