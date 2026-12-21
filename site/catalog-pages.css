@@ -3,6 +3,7 @@
 .product-detail img { border-radius: 12px; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f1e8d8; }
 .product-detail figcaption { margin-top: 8px; color: var(--muted); font-size: .78rem; }
 .product-detail h1, .admin h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.1; letter-spacing: -.035em; }
+.product-detail h1 { overflow-wrap: break-word; }
 .product-description > p:not(.eyebrow) { margin-block: 15px 22px; color: var(--muted); white-space: pre-line; }
 .admin-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 16px; }
 .admin-card { display: grid; gap: 14px; padding: clamp(15px, 3vw, 30px); border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; }
