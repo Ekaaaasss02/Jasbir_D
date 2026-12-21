@@ -14,11 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=catalog-layout">
-  <script defer src="catalog.js"></script>
-  <script defer src="backend-config.js"></script>
-  <script defer src="catalog-api.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=catalog-visibility">
+  <script defer src="catalog.js?v=catalog-visibility"></script>
+  <script defer src="backend-config.js?v=catalog-visibility"></script>
+  <script defer src="catalog-api.js?v=catalog-visibility"></script>
+  <script defer src="app.js?v=catalog-visibility"></script>
   <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
   {
@@ -72,7 +72,7 @@
         <span><strong data-text="brand">Jasbir Dairy</strong><small data-text="brandSince">SINCE 1969</small></span>
       </a>
       <nav class="main-nav" aria-label="Main navigation" data-label="navigation">
-        <a href="#products" data-text="products">Products</a>
+        <a href="#browse" data-text="products">Products</a>
         <a href="#story" data-text="story">Our Story</a>
         <a href="#visit" data-text="visit">Visit Us</a>
       </nav>
@@ -95,7 +95,7 @@
           <p class="hero-description" data-text="heroDescription">From morning milk to a box of mithai, Jasbir Dairy has been part of everyday life in Jabalpur since 1969.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="tel:+918839779431"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-text="callShop">Call the shop</span></a>
-            <a class="button button-outline" href="#products"><span data-text="explore">Explore products</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="button button-outline" href="#browse"><span data-text="explore">Explore products</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <section class="showcase" id="showcase" aria-labelledby="showcase-title" hidden>
@@ -142,7 +142,8 @@
         </div>
         <div class="filters" id="filters" role="group" aria-label="Filter products" data-label="filterProducts"></div>
         <p class="sr-only" id="result-status" role="status"></p>
-        <p id="catalog-message" role="status" hidden></p>
+        <p id="catalog-message" class="catalog-message" role="status">Loading products…</p>
+        <button class="button button-light" id="retry-catalog" type="button" hidden data-text="retryCatalog">Retry catalog</button>
         <ul class="product-grid" id="product-grid" aria-labelledby="catalog-title"></ul>
         <p id="empty-products" class="empty-products" hidden data-text="noProducts">No matching products. Try a different search or category.</p>
         <div class="catalog-bottom"><button class="button button-light" type="button" id="show-more" hidden></button></div>

@@ -50,6 +50,7 @@ const filters = document.querySelector('#filters');
 const productGrid = document.querySelector('#product-grid');
 const search = document.querySelector('#search');
 const showMore = document.querySelector('#show-more');
+const retryCatalog = document.querySelector('#retry-catalog');
 const orderDialog = document.querySelector('#order-dialog');
 const orderItems = document.querySelector('#order-items');
 const orderForm = document.querySelector('#order-form');
@@ -58,7 +59,7 @@ const notice = document.querySelector('#notice');
 let noticeTimer;
 
 function translate(key) {
-  return text[key][state.language === 'en' ? 0 : 1];
+  return text[key]?.[state.language === 'en' ? 0 : 1];
 }
 
 function element(tag, className, value) {
@@ -83,11 +84,13 @@ function updateLanguage() {
   document.documentElement.lang = state.language;
   document.title = translate('pageTitle');
   for (const node of document.querySelectorAll('[data-text]')) {
-    node.textContent = translate(node.dataset.text);
+    const value = translate(node.dataset.text);
+    if (value !== undefined) node.textContent = value;
   }
   for (const [attribute, key] of [['aria-label', 'label'], ['placeholder', 'placeholder'], ['alt', 'alt']]) {
     for (const node of document.querySelectorAll('[data-' + key + ']')) {
-      node.setAttribute(attribute, translate(node.dataset[key]));
+      const value = translate(node.dataset[key]);
+      if (value !== undefined) node.setAttribute(attribute, value);
     }
   }
   const english = state.language === 'en';
@@ -168,6 +171,8 @@ function renderProducts() {
   const message = document.querySelector('#catalog-message');
   message.hidden = !catalogStatus;
   message.textContent = catalogStatus ? translate(catalogStatus) : '';
+  if (retryCatalog) retryCatalog.hidden = catalogStatus !== 'catalogUnavailable';
+  search.disabled = Boolean(catalogStatus);
   document.querySelector('#empty-products').hidden = Boolean(catalogStatus) || matching.length > 0;
   document.querySelector('#result-status').textContent = matching.length + ' ' + translate(matching.length === 1 ? 'item' : 'items');
   showMore.hidden = state.showAll || matching.length <= pageSize;
@@ -353,4 +358,5 @@ async function startCatalog() {
   }
 }
 
+retryCatalog?.addEventListener('click', startCatalog);
 startCatalog();

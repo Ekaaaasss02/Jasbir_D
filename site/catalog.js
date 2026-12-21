@@ -84,6 +84,7 @@ const text = {
   catalogTitle: ['Product catalog', 'उत्पाद सूची'],
   loadingCatalog: ['Loading products…', 'उत्पाद लोड हो रहे हैं…'],
   catalogUnavailable: ['The catalog is temporarily unavailable. Please try again or call the shop.', 'उत्पाद सूची अभी उपलब्ध नहीं है। फिर से कोशिश करें या दुकान पर कॉल करें।'],
+  retryCatalog: ['Retry catalog', 'उत्पाद फिर से लोड करें'],
   adminLink: ['Admin', 'प्रशासक'],
   productMissing: ['This product is no longer listed.', 'यह उत्पाद अब सूची में नहीं है।'],
   imageIllustrative: ['Illustrative photo', 'उदाहरण तस्वीर'],
@@ -105,6 +106,9 @@ const text = {
   storyTitle: ['A family dairy since 1969', '1969 से एक पारिवारिक डेयरी'],
   storyBody: ['Jasbir Singh founded Jasbir Dairy in 1969. Today, our family shop in South Civil Lines serves Jabalpur with milk, dairy staples, and traditional mithai for everyday meals and celebrations.', 'जसबीर सिंह ने 1969 में जसबीर डेयरी की स्थापना की। आज साउथ सिविल लाइंस स्थित हमारी पारिवारिक दुकान जबलपुर में रोज़ के खाने और त्योहारों के लिए दूध, डेयरी उत्पाद और पारंपरिक मिठाइयाँ उपलब्ध कराती है।'],
   storyLogoAlt: ["Jasbir Dairy's gold JD splash emblem", 'जसबीर डेयरी का सुनहरा JD लोगो'],
+  // Cached versions of the homepage may still refer to the storefront image.
+  storyPhotoCaption: ['Our storefront at Carvas Market, Jabalpur', 'कारवास मार्केट, जबलपुर में हमारी दुकान'],
+  storefrontAlt: ['The gold Jasbir Dairy storefront sign in Jabalpur', 'जबलपुर में जसबीर डेयरी का सुनहरा साइनबोर्ड'],
   visitShop: ['Visit the shop', 'दुकान पर आएँ'],
   contactEyebrow: ['CONTACT & DELIVERY', 'संपर्क और डिलीवरी'],
   visitTitle: ['Visit or order from Jasbir Dairy', 'जसबीर डेयरी आएँ या ऑर्डर करें'],
