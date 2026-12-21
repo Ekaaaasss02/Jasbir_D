@@ -7,7 +7,7 @@ const catalogBackend = (() => {
   const mimeExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   const illustratedProducts = new Set(products.map(product => product.id));
 
-  async function request(path, { token, method = 'GET', body, type, prefer } = {}) {
+  async function request(path, { token, method = 'GET', body, type, prefer, discardBody = false } = {}) {
     const headers = { apikey: key };
     if (token) headers.Authorization = 'Bearer ' + token;
     if (body) headers['Content-Type'] = type ?? 'application/json';
@@ -17,11 +17,15 @@ const catalogBackend = (() => {
       cache: 'no-store', signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) {
-      const error = new Error('Catalog request failed');
+      const detail = await response.json().catch(() => ({}));
+      const route = path.split('?')[0].split('/').slice(1, 4).join('/');
+      const code = typeof detail.code === 'string' && /^[0-9A-Z]{5,12}$/.test(detail.code) ? ' · ' + detail.code : '';
+      const error = new Error(route + ' · HTTP ' + response.status + code);
       error.status = response.status;
+      error.catalogRequest = true;
       throw error;
     }
-    if (response.status === 204) return null;
+    if (discardBody || response.status === 204) return null;
     return response.json();
   }
 
@@ -117,7 +121,7 @@ const catalogBackend = (() => {
     }
     const path = crypto.randomUUID() + '.webp';
     await request('/storage/v1/object/jd-product-photos/' + path, {
-      method: 'POST', token, body: image, type: image.type
+      method: 'POST', token, body: image, type: image.type, discardBody: true
     });
     return path;
   }

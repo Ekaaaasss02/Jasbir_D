@@ -40,7 +40,7 @@ async function run(action, errorMessage) {
       loggedIn(false);
       message('Your session expired. Sign in again to continue.');
     } else {
-      message(errorMessage);
+      message(error.catalogRequest ? errorMessage + ' (' + error.message + ')' : errorMessage);
     }
   } finally {
     busy = false;
