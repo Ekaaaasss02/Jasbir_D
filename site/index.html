@@ -14,11 +14,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=catalog-visibility">
-  <script defer src="catalog.js?v=catalog-visibility"></script>
+  <link rel="stylesheet" href="styles.css?v=order-enquiries">
+  <script defer src="catalog.js?v=order-enquiries"></script>
   <script defer src="backend-config.js?v=catalog-visibility"></script>
   <script defer src="catalog-api.js?v=catalog-visibility"></script>
-  <script defer src="app.js?v=catalog-visibility"></script>
+  <script defer src="whatsapp.js?v=order-enquiries"></script>
+  <script defer src="app.js?v=order-enquiries"></script>
   <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
   {
@@ -73,6 +74,7 @@
       </a>
       <nav class="main-nav" aria-label="Main navigation" data-label="navigation">
         <a href="#browse" data-text="products">Products</a>
+        <a href="enquiries.html" data-text="enquiries">Enquiries</a>
         <a href="#story" data-text="story">Our Story</a>
         <a href="#visit" data-text="visit">Visit Us</a>
       </nav>
@@ -177,6 +179,7 @@
           <h3 data-text="delivery">Free home delivery</h3>
           <p data-text="orderInstructions">Call for current prices and confirm your order. You can then send your items and quantities to the shop on WhatsApp.</p>
           <p class="visit-hours" data-text="deliveryHours">Available across Jabalpur during shop hours. Pay by cash or UPI.</p>
+          <a class="text-link" href="enquiries.html" data-text="bulkMilkLink">Bulk mithai &amp; repeat milk enquiries</a>
           <div class="contact-actions">
             <a class="button button-primary" href="tel:+918839779431" aria-label="Call 88397 79431" data-label="callContact"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>88397 79431</span></a>
             <a class="button button-light" href="https://wa.me/919301379366" target="_blank" rel="noopener" data-label="whatsappContact" aria-label="WhatsApp 93013 79366"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>93013 79366</span></a>
@@ -203,6 +206,19 @@
       <p class="order-empty" id="order-empty" data-text="emptyOrder">Your list is empty. Add products from the catalog to get started.</p>
       <form id="order-form">
         <ul class="order-items" id="order-items"></ul>
+        <fieldset id="order-options" class="order-options" hidden>
+          <legend data-text="orderDetails">Pickup or delivery</legend>
+          <label><span data-text="fulfilment">How would you like to get your order?</span>
+            <select name="fulfilment">
+              <option value="" data-text="chooseOptional">Choose an option (optional)</option>
+              <option value="pickup" data-text="pickup">Shop pickup</option>
+              <option value="homeDelivery" data-text="homeDelivery">Home delivery</option>
+            </select>
+          </label>
+          <label id="delivery-area" hidden><span data-text="locality">Delivery area in Jabalpur</span><input name="area" type="text" maxlength="120" disabled></label>
+          <label><span data-text="preferredTime">Preferred time (optional)</span><input name="time" type="time" min="05:00" max="21:00" aria-describedby="order-time-hours"></label>
+          <p id="order-time-hours" data-text="fullHours">Every day, 5:00 AM to 9:00 PM, including holidays</p>
+        </fieldset>
         <div class="dialog-actions">
           <a class="button button-light" href="tel:+918839779431"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-text="callShop">Call the shop</span></a>
           <button class="button button-primary" id="send-order" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span data-text="sendOrder">Send via WhatsApp</span></button>

@@ -1,4 +1,3 @@
-const shopWhatsApp = 'https://wa.me/919301379366';
 let catalogProducts = [];
 let catalogStatus = '';
 const productsById = new Map();
@@ -54,6 +53,8 @@ const retryCatalog = document.querySelector('#retry-catalog');
 const orderDialog = document.querySelector('#order-dialog');
 const orderItems = document.querySelector('#order-items');
 const orderForm = document.querySelector('#order-form');
+const orderOptions = document.querySelector('#order-options');
+const deliveryArea = document.querySelector('#delivery-area');
 const sendOrder = document.querySelector('#send-order');
 const notice = document.querySelector('#notice');
 let noticeTimer;
@@ -226,6 +227,10 @@ function renderOrder() {
   orderItems.replaceChildren(...rows);
   document.querySelector('#order-empty').hidden = order.size > 0;
   sendOrder.disabled = order.size === 0;
+  if (orderOptions) {
+    orderOptions.hidden = order.size === 0;
+    orderOptions.disabled = order.size === 0;
+  }
   saveOrder();
 }
 
@@ -327,8 +332,25 @@ orderForm.addEventListener('submit', event => {
   if (!order.size) return;
   const lines = [...order].map(([id, entry]) =>
     '• ' + productsById.get(id)[state.language] + ' — ' + entry.quantity + ' ' + units[entry.unit][state.language]);
-  const message = [translate('messageIntro'), '', ...lines, '', translate('messageEnd')].join('\n');
-  window.open(shopWhatsApp + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  const fields = new FormData(orderForm);
+  const method = fields.get('fulfilment');
+  const area = fields.get('area')?.trim();
+  const time = fields.get('time');
+  const details = [];
+  if (method === 'pickup' || method === 'homeDelivery') details.push(translate(method));
+  if (method === 'homeDelivery' && area) details.push(translate('locality') + ': ' + area);
+  if (time) details.push(translate('preferredTimeLabel') + ': ' + time + ' IST');
+  const message = [translate('messageIntro'), '', ...lines, '', ...details];
+  if (details.length) message.push('');
+  message.push(translate('messageEnd'));
+  openShopWhatsApp(message);
+});
+
+orderForm.elements.fulfilment?.addEventListener('change', event => {
+  const delivery = event.target.value === 'homeDelivery';
+  deliveryArea.hidden = !delivery;
+  orderForm.elements.area.required = delivery;
+  orderForm.elements.area.disabled = !delivery;
 });
 
 async function startCatalog() {

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Send Jasbir Dairy a bulk mithai enquiry or ask about repeat milk delivery in Jabalpur.">
+  <title>Bulk and repeat enquiries | Jasbir Dairy</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=order-enquiries">
+  <link rel="stylesheet" href="catalog-pages.css?v=order-enquiries">
+  <script defer src="catalog.js?v=order-enquiries"></script>
+  <script defer src="whatsapp.js?v=order-enquiries"></script>
+  <script defer src="enquiries.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell subpage-header">
+      <a class="wordmark" href="index.html"><span class="monogram" aria-hidden="true">JD</span><span><strong data-copy="brand">Jasbir Dairy</strong><small data-copy="brandSince">SINCE 1969</small></span></a>
+      <button class="language" id="enquiry-language" type="button" lang="hi">हिन्दी</button>
+    </div>
+  </header>
+  <main class="shell section-space enquiries-page">
+    <a class="text-link" href="index.html#browse"><span aria-hidden="true">←</span> <span data-copy="all">All products</span></a>
+    <h1 data-copy="enquiryTitle">Bulk and repeat enquiries</h1>
+    <p data-copy="enquiryIntro">Tell us what you need. Your details will open in WhatsApp for you to send to the shop.</p>
+    <div class="enquiry-grid">
+      <form class="enquiry-card" method="post" data-enquiry="bulkIntro" aria-labelledby="bulk-heading">
+        <h2 id="bulk-heading" data-copy="bulkTitle">Festival and bulk mithai</h2>
+        <p data-copy="bulkHelp">Ask about mithai boxes for festivals, weddings, and other occasions.</p>
+        <label><span data-copy="occasion">Occasion</span><input name="occasion" maxlength="100" required></label>
+        <div class="field-row">
+          <label><span data-copy="eventDate">Event date</span><input name="eventDate" type="date" required></label>
+          <label><span data-copy="bulkQuantity">Quantity</span><input name="bulkQuantity" maxlength="80" placeholder="e.g. 30 boxes" data-hint="quantityHint" required></label>
+        </div>
+        <label><span data-copy="budget">Total budget in ₹ (optional)</span><input name="budget" type="number" min="1" max="99999999" step="1"></label>
+        <label><span data-copy="sweetsNote">Preferred sweets or other details (optional)</span><textarea name="sweetsNote" rows="3" maxlength="400"></textarea></label>
+        <button class="button button-primary" type="submit" data-copy="sendEnquiry" disabled>Open WhatsApp enquiry</button>
+      </form>
+      <form class="enquiry-card" method="post" data-enquiry="milkIntro" aria-labelledby="milk-heading">
+        <h2 id="milk-heading" data-copy="milkTitle">Repeat milk delivery</h2>
+        <p data-copy="milkHelp">Ask the shop about a daily or weekly milk delivery in Jabalpur.</p>
+        <div class="field-row">
+          <label><span data-copy="milkType">Milk type</span><select name="milkType"><option value="cow" data-copy="cowMilk">Cow milk</option><option value="buffalo" data-copy="buffaloMilk">Buffalo milk</option></select></label>
+          <label><span data-copy="milkQuantity">Litres per delivery</span><input name="milkQuantity" type="number" min="0.01" max="9999" step="0.01" inputmode="decimal" required></label>
+        </div>
+        <div class="field-row">
+          <label><span data-copy="frequency">How often?</span><select name="frequency"><option value="daily" data-copy="everyDay">Daily</option><option value="weekly" data-copy="everyWeek">Weekly</option></select></label>
+          <label><span data-copy="preferredTimeLabel">Preferred time</span><input name="preferredTimeLabel" type="time" min="05:00" max="21:00" aria-describedby="milk-hours" required></label>
+        </div>
+        <p class="enquiry-hours" id="milk-hours" data-copy="dailyHours">5 AM to 9 PM, including holidays</p>
+        <label><span data-copy="locality">Delivery area in Jabalpur</span><input name="locality" maxlength="120" required></label>
+        <label><span data-copy="milkNote">Preferred start date or other details (optional)</span><textarea name="milkNote" rows="3" maxlength="400"></textarea></label>
+        <button class="button button-primary" type="submit" data-copy="sendEnquiry" disabled>Open WhatsApp enquiry</button>
+      </form>
+    </div>
+    <noscript><p><a href="https://wa.me/919301379366">Send your enquiry to Jasbir Dairy on WhatsApp</a>.</p></noscript>
+  </main>
+</body>
+</html>
