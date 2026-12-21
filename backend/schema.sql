@@ -7,6 +7,8 @@ create table if not exists jd_private.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
+alter table jd_private.admins enable row level security;
+
 create or replace function public.jd_is_admin()
 returns boolean
 language sql stable security definer
