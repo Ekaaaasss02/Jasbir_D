@@ -21,7 +21,13 @@ Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell 
 
 The public site directs customers to the shop for current prices. Suggested units in the order list are editable by customers. Language and order selections are saved in the current browser.
 
-## 3. Publish on a free Netlify URL
+## 3. Publish on a free URL
+
+### GitHub Pages
+
+The GitHub Actions workflow publishes the `site` folder when website changes reach `main`. The Pages source in the repository settings is **GitHub Actions**. View deployment status under **Actions** or open the [Jasbir Dairy website](https://ekaaaasss02.github.io/Jasbir_D/).
+
+### Netlify
 
 1. Sign in to Netlify under the account you want to own the site. Choose the Free plan. [Netlify pricing](https://www.netlify.com/pricing/)
 2. Open Netlify Drop and drag in the **`site` folder**. It contains `index.html` directly, along with the scripts, styles, and assets. [Netlify Drop](https://app.netlify.com/drop)
@@ -36,6 +42,10 @@ The public site directs customers to the shop for current prices. Suggested unit
 - Preview edits, then drag the updated `site` folder into the **Deploys** area of your existing Netlify project to keep the same address. [Netlify manual deploys](https://docs.netlify.com/deploy/create-deploys/)
 
 ## 5. Connect a custom domain later
+
+For GitHub Pages, add your registered domain in **Settings → Pages → Custom domain**, then configure the records with your DNS provider. Follow GitHub's instructions for the domain type and enable **Enforce HTTPS** once available. [GitHub Pages custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+
+For Netlify, follow these steps.
 
 1. Register the domain in your own account with a domain registrar.
 2. Open **Domain management** for the existing Netlify project and add the custom domain. Select your primary domain if you also connect a `www` address.
