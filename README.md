@@ -1,58 +1,72 @@
-# Jasbir Dairy website
+# Jasbir Dairy
 
-The site uses HTML, CSS, and JavaScript. The `site` folder contains everything you need to publish, including the food photos and a local copy of Three.js for the 3D showcase. Hosted Google Fonts have system fallbacks.
+A bilingual storefront and order dashboard for Jasbir Dairy in Jabalpur. The website uses plain HTML, CSS, and JavaScript and runs on GitHub Pages. Supabase stores the catalog and order requests.
 
-## 1. Preview on your computer
+[Live storefront](https://ekaaaasss02.github.io/Jasbir_D/) · [Track an order](https://ekaaaasss02.github.io/Jasbir_D/track.html) · [Admin dashboard](https://ekaaaasss02.github.io/Jasbir_D/admin.html) · [Enquiries](https://ekaaaasss02.github.io/Jasbir_D/enquiries.html)
 
-Open PowerShell in the `jasbir-dairy` folder and run this command if Python is installed. Serving the site over HTTP lets the browser load the 3D module.
+## How to use the website
+
+### Customers
+
+1. Browse the English or Hindi catalog, open a product page, and add items to the order list. Choose the quantity and unit for each item. Call the shop for current prices.
+2. To submit a trackable request, choose pickup or delivery, enter a Jabalpur locality for delivery, and add your mobile number. Click **Request an order ID**. Keep the `JD-…` reference. You can open WhatsApp with that reference and your list. The shop confirms the request before preparing the order.
+3. To check progress, open **Track order** and enter the order ID and the same mobile number. The page shows the latest status and the time it was updated in India Standard Time.
+4. **Send via WhatsApp** also works for direct messages to the shop. This shortcut sends a draft and does not create a trackable order. Use **Enquiries** for bulk mithai and repeat milk delivery.
+
+### Shop admin
+
+1. Sign in at **Admin**. Use **Forgot password?** if you need a recovery link.
+2. Open **Order dashboard** and use **Refresh orders** to load recent requests. Pickup and delivery are shown separately. Confirm each request and update it as work progresses.
+3. Pickup orders go from **Received** to **Confirmed**, then **Ready for pickup** and **Completed**. Delivery orders use **Out for delivery** before **Completed**. Cancelled and completed orders appear in the recent history.
+4. Edit products, upload photos, and choose featured items from the same dashboard. **Download catalog backup** exports product data and photo links as JSON. Keep original shop photos separately if you need an offline copy.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Customer[Customer browser] --> Pages[GitHub Pages storefront]
+  Admin[Admin browser] --> Pages
+  Pages -->|Catalog, order requests, status checks| API[Supabase Data API]
+  Pages -->|Admin sign-in and password recovery| Auth[Supabase Auth]
+  API --> DB[(Postgres with row-level security)]
+  Pages -->|Product photos| Storage[Supabase Storage]
+  Pages -->|Customer opens a draft| WhatsApp[WhatsApp]
+  GitHub[GitHub main branch] --> Actions[GitHub Actions]
+  Actions --> Pages
+```
+
+- **Frontend** uses relative URLs so pages work under the GitHub Pages project path. Three.js ships in the repo, with a photographic fallback on browsers without WebGL 2.
+- **Backend** uses Postgres policies and restricted functions. The public tracker returns only the status and last update for a matching order ID and phone number. Authorized admins can see contact and order details and change order status.
+- **Hosting** serves only `site/`. SQL migrations and setup documentation live in `backend/`.
+
+| Path | Purpose |
+| --- | --- |
+| `site/index.html`, `site/product.html` | Storefront, 3D display, and catalog detail |
+| `site/enquiries.html`, `site/track.html` | Enquiry forms and order tracking |
+| `site/admin.html`, `site/admin-orders.js` | Catalog and order dashboard |
+| `site/catalog-api.js`, `site/backend-config.js` | API calls and browser-safe project configuration |
+| `site/assets/`, `site/vendor/` | Images, print QR, and bundled Three.js |
+| `backend/`, `.github/workflows/pages.yml` | Database migrations and deployment workflow |
+
+## What to download and how to run it
+
+- **To shop or manage orders**, open the live site in a browser. No app or extension is required.
+- **To develop**, install [Git](https://git-scm.com/downloads) and [Python 3](https://www.python.org/downloads/). Alternatively, [download the source ZIP](https://github.com/Ekaaaasss02/Jasbir_D/archive/refs/heads/main.zip) and extract it. There is no npm install or build step.
+- **To print the website link**, download the [print-ready shop QR code](https://ekaaaasss02.github.io/Jasbir_D/assets/jasbir-dairy-qr.png). Keep its white margin intact.
 
 ```powershell
+git clone https://github.com/Ekaaaasss02/Jasbir_D.git
+cd Jasbir_D
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local preview](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell to stop the server. You can also open [`site/index.html`](site/index.html) directly for the photographic version. Browsers without WebGL 2 also get the photographic homepage.
+Open [the local site](http://127.0.0.1:8000). Press **Ctrl+C** in PowerShell to stop it. The checked-in project configuration connects to the live Supabase instance. For local testing that writes data, configure a separate Supabase project first. Clear the URL and key in your local `site/backend-config.js` for a catalog-only preview using bundled items.
 
-## 2. Review the customer experience
+## Deploy and maintain
 
-1. Check the hours, address, and delivery details on a phone and a computer. The directions button searches Google Maps with your shop name and full address. Replace its URL in `index.html` if you have a verified shop pin.
-2. Check the English and Hindi versions. Use the category buttons and search for a product such as `Paneer` or `पनीर`.
-3. Add items, open the order list, and change a quantity and unit. Click **Send via WhatsApp** and check the draft, which goes to **+91 93013 79366**. Sending the message takes place in WhatsApp.
-4. Check that **Call the shop** opens your phone dialer with **+91 88397 79431**.
-5. Switch between **Dairy** and **Mithai** in the 3D showcase. Check drag rotation, the arrow buttons, and **Reset**.
+1. Follow the [backend setup guide](backend/README.md) for a new Supabase project. On the existing project, run only new SQL migrations before deploying frontend changes that depend on them.
+2. Set the project URL and publishable key in `site/backend-config.js`. Keep secret and service-role keys out of the browser and Git.
+3. Set GitHub Pages to use **GitHub Actions**. A push to `main` that changes `site/` triggers a deployment. Use the repository's [Actions tab](https://github.com/Ekaaaasss02/Jasbir_D/actions) to check its result.
+4. After deployment, check the catalog, an order-state update and tracking lookup, and admin sign-in. If you change the site address, update the Supabase password recovery redirect URL and regenerate the print QR when appropriate.
 
-The public site directs customers to the shop for current prices. Suggested units in the order list are editable by customers. Language and order selections are saved in the current browser.
-
-## 3. Publish on a free URL
-
-### GitHub Pages
-
-The GitHub Actions workflow publishes the `site` folder when website changes reach `main`. The Pages source in the repository settings is **GitHub Actions**. View deployment status under **Actions** or open the [Jasbir Dairy website](https://ekaaaasss02.github.io/Jasbir_D/).
-
-### Netlify
-
-1. Sign in to Netlify under the account you want to own the site. Choose the Free plan. [Netlify pricing](https://www.netlify.com/pricing/)
-2. Open Netlify Drop and drag in the **`site` folder**. It contains `index.html` directly, along with the scripts, styles, and assets. [Netlify Drop](https://app.netlify.com/drop)
-3. Open the published HTTPS address ending in `.netlify.app`. You can customize the project name in Netlify to obtain a shorter address if your chosen name is available. [Netlify Drop quickstart](https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/)
-4. Repeat the checks in step 2 on the public URL before sharing it with customers.
-
-## 4. Maintain the site
-
-The customer product pages and admin dashboard use the existing GitHub Pages site. Connect Supabase once to edit the public catalog and upload photos from the dashboard. [Catalog backend setup](backend/README.md)
-
-- Use the [print-ready website QR code](site/assets/jasbir-dairy-qr.png) on the counter or packaging. It points to the public homepage. Preserve the white margin around the code and scan a printed sample before ordering a print run.
-
-- Edit products in the admin dashboard once the backend is connected. [`site/catalog.js`](site/catalog.js) provides the initial product list and customer interface translations.
-- Edit shop details and contact links in [`site/index.html`](site/index.html). If the WhatsApp number changes, update `shopWhatsApp` in [`site/app.js`](site/app.js) as well. Update the address, hours, and phone in the structured data at the top of the HTML whenever those details change.
-- Replace images in `site/assets` or adjust the layout in [`site/styles.css`](site/styles.css). The storefront and shop-sign photos are yours. Homepage, category, and initial product photos are illustrative. An uploaded shop photo takes priority over the initial illustration.
-- Preview edits, then drag the updated `site` folder into the **Deploys** area of your existing Netlify project to keep the same address. [Netlify manual deploys](https://docs.netlify.com/deploy/create-deploys/)
-
-## 5. Connect a custom domain later
-
-For GitHub Pages, add your registered domain in **Settings → Pages → Custom domain**, then configure the records with your DNS provider. Follow GitHub's instructions for the domain type and enable **Enforce HTTPS** once available. [GitHub Pages custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
-
-For Netlify, follow these steps.
-
-1. Register the domain in your own account with a domain registrar.
-2. Open **Domain management** for the existing Netlify project and add the custom domain. Select your primary domain if you also connect a `www` address.
-3. Follow the DNS instructions shown in Netlify. If your registrar manages DNS, copy the exact records Netlify supplies into the registrar's DNS settings.
-4. After Netlify verifies the DNS and provisions HTTPS, open the new address on your phone and check the call, WhatsApp, and map links again. [Netlify custom-domain guide](https://docs.netlify.com/manage/domains/manage-domains/assign-a-domain-to-your-site-app/)
+For a registered custom domain, configure DNS and HTTPS through GitHub Pages. [GitHub Pages custom-domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
