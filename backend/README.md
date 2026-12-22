@@ -2,7 +2,7 @@
 
 The customer site stays on GitHub Pages. Supabase provides administrator authentication, the shared product catalog, and product photo storage.
 
-1. Create a dedicated Supabase project. In its SQL Editor, run [`schema.sql`](schema.sql) and [`featured-product-details.sql`](featured-product-details.sql). Run [`seed.sql`](seed.sql) once to import the existing catalog.
+1. Create a dedicated Supabase project. In its SQL Editor, run [`schema.sql`](schema.sql), [`featured-product-details.sql`](featured-product-details.sql), and [`orders.sql`](orders.sql). Run [`seed.sql`](seed.sql) once to import the existing catalog.
 2. In Authentication, turn off new user signups and anonymous sign-ins. Under **Users**, create the owner’s email/password account and copy its user UUID. The owner should set and keep the password privately.
 3. In SQL Editor, allow that account to manage the catalog. Replace the placeholder with the UUID copied from **Users**.
 
@@ -20,5 +20,7 @@ Admin sessions are kept in the dashboard tab's memory. Reopening or refreshing t
 For password recovery, allow the exact published `admin.html` URL under **Authentication → URL Configuration → Redirect URLs**. The published admin dashboard strips the recovery token from the address bar, verifies the administrator allowlist, and prompts for a new password. Supabase's default mail service is limited to addresses on the project team. For other admin recipients, configure authenticated SMTP in Supabase.
 
 The admin dashboard exports a JSON backup with the current product records and links to their photos. Store a separate copy of the photo files if you need an offline backup.
+
+Customers can request an order ID from the cart after choosing pickup or delivery and entering a callback number. The request creates a dashboard record and produces an optional WhatsApp draft with the ID. Direct WhatsApp orders can still be sent from the cart. The pickup and delivery queues show submitted requests, and the shop confirms or cancels each request in the dashboard. Contact numbers and order history are visible to allowlisted admins. Catalog backups contain product records only.
 
 Provider documentation [Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Publishable keys](https://supabase.com/docs/guides/getting-started/api-keys) · [Storage policies](https://supabase.com/docs/guides/storage/security/access-control)
