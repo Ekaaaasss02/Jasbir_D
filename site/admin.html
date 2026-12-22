@@ -8,11 +8,12 @@
   <title>Catalog admin | Jasbir Dairy</title>
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="catalog-pages.css?v=catalog-extras">
+  <link rel="stylesheet" href="catalog-pages.css?v=order-queues">
   <script defer src="catalog.js"></script>
   <script defer src="backend-config.js"></script>
-  <script defer src="catalog-api.js?v=catalog-extras"></script>
-  <script defer src="admin.js?v=catalog-extras"></script>
+  <script defer src="catalog-api.js?v=order-queues"></script>
+  <script defer src="admin-orders.js?v=order-queues"></script>
+  <script defer src="admin.js?v=order-queues"></script>
 </head>
 <body>
   <header class="header">
@@ -37,6 +38,25 @@
       <button class="button button-primary" type="submit">Email me a reset link</button>
       <button class="button button-light" id="back-to-login" type="button">Back to sign in</button>
     </form>
+    <details class="admin-card orders-dashboard" id="orders-dashboard" hidden>
+      <summary>Order dashboard</summary>
+      <button type="button" class="button button-light" id="refresh-orders">Refresh orders</button>
+      <p id="orders-status" role="status"></p>
+      <div class="orders-grid">
+        <section aria-labelledby="pickup-queue-title">
+          <h2 id="pickup-queue-title">Pickup queue</h2>
+          <ul id="pickup-queue" class="order-queue"></ul>
+        </section>
+        <section aria-labelledby="delivery-queue-title">
+          <h2 id="delivery-queue-title">Delivery queue</h2>
+          <ul id="delivery-queue" class="order-queue"></ul>
+        </section>
+      </div>
+      <details class="closed-orders">
+        <summary>Recent completed and cancelled orders</summary>
+        <ul id="closed-orders" class="order-queue"></ul>
+      </details>
+    </details>
     <div id="admin-panel" class="admin-panel" hidden>
       <section class="admin-card">
         <h2>Products</h2>

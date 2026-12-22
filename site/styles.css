@@ -203,6 +203,7 @@ h3 { font-size: clamp(1.45rem, 2.4vw, 2.05rem); line-height: 1.22; font-weight: 
 .order-options label { display: grid; gap: 3px; color: var(--muted); font-size: .84rem; }
 .order-options input, .order-options select { width: 100%; min-width: 0; min-height: 42px; padding: 6px 9px; border: 1px solid #cfc2aa; border-radius: 6px; background: #fffaf1; color: var(--ink); }
 .order-options p { color: var(--muted); font-size: .76rem; }
+.order-request-status:not(:empty) { margin-block: 12px 8px; font-size: .88rem; }
 .notice { position: fixed; z-index: 5; bottom: 20px; right: 20px; max-width: calc(100% - 40px); padding: 11px 16px; border-radius: 7px; color: #fff5e2; background: #2c2519; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: .88rem; }
 .notice.visible { opacity: 1; }
 

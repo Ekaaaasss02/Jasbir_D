@@ -14,12 +14,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=catalog-extras">
-  <script defer src="catalog.js?v=catalog-extras"></script>
+  <link rel="stylesheet" href="styles.css?v=order-queues">
+  <script defer src="catalog.js?v=order-queues"></script>
   <script defer src="backend-config.js?v=catalog-visibility"></script>
-  <script defer src="catalog-api.js?v=catalog-extras"></script>
-  <script defer src="whatsapp.js?v=order-enquiries"></script>
-  <script defer src="app.js?v=catalog-extras"></script>
+  <script defer src="catalog-api.js?v=order-queues"></script>
+  <script defer src="whatsapp.js?v=order-queues"></script>
+  <script defer src="app.js?v=order-queues"></script>
   <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
   {
@@ -233,10 +233,15 @@
           <label id="delivery-area" hidden><span data-text="locality">Delivery area in Jabalpur</span><input name="area" type="text" maxlength="120" disabled></label>
           <label><span data-text="preferredTime">Preferred time (optional)</span><input name="time" type="time" min="05:00" max="21:00" aria-describedby="order-time-hours"></label>
           <p id="order-time-hours" data-text="fullHours">Every day, 5:00 AM to 9:00 PM, including holidays</p>
+          <label id="order-phone-field" hidden><span data-text="orderPhone">Mobile number for the shop to contact you</span><input name="phone" type="tel" maxlength="18" autocomplete="tel-national" inputmode="tel" aria-describedby="order-privacy"></label>
+          <p id="order-privacy" hidden data-text="orderPrivacy">The shop uses your number to confirm and fulfil this request.</p>
         </fieldset>
+        <p class="order-request-status" id="order-request-status" role="status"></p>
+        <a class="button button-primary" id="order-confirmation" href="https://wa.me/919301379366" target="_blank" rel="noopener" hidden data-text="shareOrderReference">Open WhatsApp with your order ID</a>
         <div class="dialog-actions">
           <a class="button button-light" href="tel:+918839779431"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-text="callShop">Call the shop</span></a>
           <button class="button button-primary" id="send-order" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span data-text="sendOrder">Send via WhatsApp</span></button>
+          <button class="button button-light" id="submit-order-request" type="submit" value="request" disabled data-text="submitOrderRequest">Request an order ID</button>
         </div>
       </form>
     </div>

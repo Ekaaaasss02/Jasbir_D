@@ -25,6 +25,7 @@ function loggedIn(value) {
   panel.hidden = !value || recovering;
   signOutButton.hidden = !value;
   passwordForm.hidden = !value;
+  ordersDashboard.setAccess(value && !recovering);
   if (!value) {
     recovering = false;
     editor.reset();
@@ -37,7 +38,7 @@ function loggedIn(value) {
 async function run(action, errorMessage) {
   if (busy) return;
   busy = true;
-  for (const button of document.querySelectorAll('form button, #admin-panel button, #sign-out')) button.disabled = true;
+  for (const button of document.querySelectorAll('form button, #admin-panel button, #orders-dashboard button, #sign-out')) button.disabled = true;
   try {
     await action();
   } catch (error) {
@@ -50,7 +51,7 @@ async function run(action, errorMessage) {
     }
   } finally {
     busy = false;
-    for (const button of document.querySelectorAll('form button, #admin-panel button, #sign-out')) button.disabled = false;
+    for (const button of document.querySelectorAll('form button, #admin-panel button, #orders-dashboard button, #sign-out')) button.disabled = false;
   }
 }
 
@@ -112,6 +113,7 @@ async function refresh() {
 
 for (const category of categories) editor.elements.category.add(new Option(category.en, category.id));
 for (const [key, unit] of Object.entries(units)) editor.elements.unit.add(new Option(unit.en, key));
+ordersDashboard.connect(() => accessToken, run);
 
 if (!catalogBackend.configured) {
   message('Admin sign-in will be available after the catalog backend is connected.');

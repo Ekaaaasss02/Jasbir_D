@@ -56,9 +56,16 @@ const orderItems = document.querySelector('#order-items');
 const orderForm = document.querySelector('#order-form');
 const orderOptions = document.querySelector('#order-options');
 const deliveryArea = document.querySelector('#delivery-area');
+const requestOrderButton = document.querySelector('#submit-order-request');
+const orderRequestStatus = document.querySelector('#order-request-status');
+const orderConfirmation = document.querySelector('#order-confirmation');
 const sendOrder = document.querySelector('#send-order');
 const notice = document.querySelector('#notice');
 let noticeTimer;
+let orderSending = false;
+let pendingOrder;
+let requestMessage;
+let confirmedOrderId;
 
 function translate(key) {
   return text[key]?.[state.language === 'en' ? 0 : 1];
@@ -104,6 +111,9 @@ function updateLanguage() {
   renderProducts();
   renderFeatured();
   if (!catalogStatus) renderOrder();
+  if (orderRequestStatus && requestMessage) {
+    orderRequestStatus.textContent = translate(requestMessage) + (confirmedOrderId ? ': ' + confirmedOrderId : '');
+  }
 }
 
 function renderFeatured() {
@@ -246,7 +256,8 @@ function renderOrder() {
   });
   orderItems.replaceChildren(...rows);
   document.querySelector('#order-empty').hidden = order.size > 0;
-  sendOrder.disabled = order.size === 0;
+  sendOrder.disabled = orderSending || order.size === 0;
+  if (requestOrderButton) requestOrderButton.disabled = sendOrder.disabled || !catalogBackend.configured;
   if (orderOptions) {
     orderOptions.hidden = order.size === 0;
     orderOptions.disabled = order.size === 0;
@@ -347,9 +358,9 @@ orderItems.addEventListener('input', event => {
   saveOrder();
 });
 
-orderForm.addEventListener('submit', event => {
+orderForm.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!order.size) return;
+  if (!order.size || orderSending) return;
   const lines = [...order].map(([id, entry]) =>
     '• ' + productsById.get(id)[state.language] + ' — ' + entry.quantity + ' ' + units[entry.unit][state.language]);
   const fields = new FormData(orderForm);
@@ -363,7 +374,64 @@ orderForm.addEventListener('submit', event => {
   const message = [translate('messageIntro'), '', ...lines, '', ...details];
   if (details.length) message.push('');
   message.push(translate('messageEnd'));
-  openShopWhatsApp(message);
+  if (event.submitter?.value !== 'request') {
+    openShopWhatsApp(message);
+    return;
+  }
+
+  confirmedOrderId = undefined;
+  orderConfirmation.hidden = true;
+  const setStatus = key => {
+    requestMessage = key;
+    orderRequestStatus.textContent = translate(key) + (confirmedOrderId ? ': ' + confirmedOrderId : '');
+  };
+  if (method !== 'pickup' && method !== 'homeDelivery') {
+    setStatus('orderChoose');
+    orderForm.elements.fulfilment.focus();
+    return;
+  }
+  const phone = (fields.get('phone') ?? '').replace(/[\s()+-]/g, '').replace(/^91(?=\d{10}$)/, '');
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    setStatus('orderPhoneInvalid');
+    orderForm.elements.phone.focus();
+    return;
+  }
+  if (method === 'homeDelivery' && !area) {
+    orderForm.elements.area.focus();
+    return;
+  }
+  const snapshot = [...order].map(([id, entry]) => ({
+    id, quantity: String(Number(entry.quantity)), unit: entry.unit
+  }));
+  const payload = {
+    p_method: method === 'pickup' ? 'pickup' : 'delivery',
+    p_phone: phone, p_area: area ?? '', p_time: time ?? '', p_items: snapshot
+  };
+  const serialized = JSON.stringify(payload);
+  if (pendingOrder?.content !== serialized) pendingOrder = { content: serialized, id: crypto.randomUUID() };
+  setStatus('orderRequestSending');
+  orderSending = true;
+  sendOrder.disabled = true;
+  requestOrderButton.disabled = true;
+  try {
+    confirmedOrderId = await catalogBackend.submitOrder({ ...payload, p_request: pendingOrder.id });
+    setStatus('orderRequestSaved');
+    orderConfirmation.href = shopWhatsAppUrl([translate('orderReference') + ': ' + confirmedOrderId, '', ...message]);
+    orderConfirmation.hidden = false;
+    for (const line of snapshot) {
+      const current = order.get(line.id);
+      if (current && Number(current.quantity) === Number(line.quantity) && current.unit === line.unit) {
+        order.delete(line.id);
+      }
+    }
+    pendingOrder = undefined;
+    orderForm.elements.phone.value = '';
+  } catch {
+    setStatus('orderRequestFailed');
+  } finally {
+    orderSending = false;
+    renderOrder();
+  }
 });
 
 orderForm.elements.fulfilment?.addEventListener('change', event => {
@@ -371,6 +439,11 @@ orderForm.elements.fulfilment?.addEventListener('change', event => {
   deliveryArea.hidden = !delivery;
   orderForm.elements.area.required = delivery;
   orderForm.elements.area.disabled = !delivery;
+  const showPhone = catalogBackend.configured && Boolean(event.target.value);
+  if (orderForm.elements.phone) {
+    document.querySelector('#order-phone-field').hidden = !showPhone;
+    document.querySelector('#order-privacy').hidden = !showPhone;
+  }
 });
 
 async function startCatalog() {

@@ -91,6 +91,29 @@ const catalogBackend = (() => {
     return request('/auth/v1/user', { method: 'PUT', token, body: { password } });
   }
 
+  function submitOrder(details) {
+    return request('/rest/v1/rpc/jd_submit_order', { method: 'POST', body: details });
+  }
+
+  async function listOrders(token) {
+    const fields = 'id,created_at,fulfilment,phone,area,preferred_time,items,status';
+    const base = '/rest/v1/jd_orders?select=' + fields + '&order=id.desc';
+    const open = [];
+    for (let offset = 0; ; offset += 100) {
+      const rows = await request(base + '&status=not.in.(completed,cancelled)&limit=100&offset=' + offset, { token });
+      open.push(...rows);
+      if (rows.length < 100) break;
+    }
+    const closed = await request(base + '&status=in.(completed,cancelled)&limit=30', { token });
+    return [...open, ...closed];
+  }
+
+  function advanceOrder(token, order, next) {
+    return request('/rest/v1/rpc/jd_advance_order', {
+      method: 'POST', token, body: { p_id: order.id, p_expected: order.status, p_next: next }
+    });
+  }
+
   function matchingRow(product) {
     return '/rest/v1/jd_products?id=eq.' + encodeURIComponent(product.id)
       + '&revision=eq.' + encodeURIComponent(product.revision);
@@ -135,5 +158,6 @@ const catalogBackend = (() => {
     return path;
   }
 
-  return { configured, list, get, photo, signIn, requireAdmin, signOut, sendPasswordReset, changePassword, write, remove, upload };
+  return { configured, list, get, photo, signIn, requireAdmin, signOut, sendPasswordReset, changePassword,
+    write, remove, upload, submitOrder, listOrders, advanceOrder };
 })();
