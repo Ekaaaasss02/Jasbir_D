@@ -2,7 +2,7 @@
 .product-detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 6vw, 76px); align-items: center; margin-top: 25px; }
 .product-detail img { border-radius: 12px; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f1e8d8; }
 .product-detail figcaption { margin-top: 8px; color: var(--muted); font-size: .78rem; }
-.product-detail h1, .admin h1, .enquiries-page h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.1; letter-spacing: -.035em; }
+.product-detail h1, .admin h1, .enquiries-page h1, .tracker-page h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.1; letter-spacing: -.035em; }
 .product-detail h1 { overflow-wrap: break-word; }
 .product-description > p:not(.eyebrow) { margin-block: 15px 22px; color: var(--muted); white-space: pre-line; }
 .product-description .contact-actions { gap: 8px; }
@@ -56,6 +56,14 @@
   width: 100%; min-width: 0; min-height: 44px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); font: inherit;
 }
 .enquiry-card .enquiry-hours { margin-top: -7px; font-size: .77rem; }
+.tracker-page h1 { margin: 10px 0 13px; }
+.tracker-page > p { color: var(--muted); }
+.tracker-card { width: min(100%, 490px); margin-top: 19px; }
+.tracker-card #tracker-message:empty { display: none; }
+.tracker-result { padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: #f2eadb; }
+.tracker-result h2 { font-size: 1.25rem; }
+.tracker-status { margin-block: 6px; font-weight: 700; }
+.tracker-date { color: var(--muted); font-size: .88rem; }
 @media (max-width: 740px) {
   .product-detail, .admin-panel, .enquiry-grid, .orders-grid { grid-template-columns: 1fr; }
 }

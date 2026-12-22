@@ -15,11 +15,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=order-queues">
-  <script defer src="catalog.js?v=order-queues"></script>
+  <script defer src="catalog.js?v=order-tracking"></script>
   <script defer src="backend-config.js?v=catalog-visibility"></script>
-  <script defer src="catalog-api.js?v=order-queues"></script>
+  <script defer src="catalog-api.js?v=order-tracking"></script>
   <script defer src="whatsapp.js?v=order-queues"></script>
-  <script defer src="app.js?v=order-queues"></script>
+  <script defer src="app.js?v=order-tracking"></script>
   <script type="module" src="showcase.js"></script>
   <script type="application/ld+json">
   {
@@ -185,6 +185,7 @@
           <h3 data-text="delivery">Free home delivery</h3>
           <p data-text="orderInstructions">Call for current prices and confirm your order. You can then send your items and quantities to the shop on WhatsApp.</p>
           <p class="visit-hours" data-text="deliveryHours">Available across Jabalpur during shop hours. Pay by cash or UPI.</p>
+          <a class="text-link" href="track.html" data-text="trackOrder">Track order</a>
           <a class="text-link" href="enquiries.html" data-text="bulkMilkLink">Bulk mithai &amp; repeat milk enquiries</a>
           <div class="contact-actions">
             <a class="button button-primary" href="tel:+918839779431" aria-label="Call 88397 79431" data-label="callContact"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>88397 79431</span></a>
@@ -207,6 +208,7 @@
       <a class="wordmark" href="#home" aria-label="Jasbir Dairy home" data-label="home"><span class="monogram" aria-hidden="true">JD</span><span><strong data-text="brand">Jasbir Dairy</strong><small data-text="brandSince">SINCE 1969</small></span></a>
       <p data-text="footerLocation">Carvas Market, South Civil Lines, Jabalpur</p>
       <a class="text-link" href="#faq">FAQ</a>
+      <a class="text-link" href="track.html" data-text="trackOrder">Track order</a>
       <a class="text-link" href="admin.html" data-text="adminLink">Admin</a>
       <a class="text-link" href="https://wa.me/919301379366" target="_blank" rel="noopener"><span data-text="whatsapp">WhatsApp</span><svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
     </div>
@@ -238,6 +240,7 @@
         </fieldset>
         <p class="order-request-status" id="order-request-status" role="status"></p>
         <a class="button button-primary" id="order-confirmation" href="https://wa.me/919301379366" target="_blank" rel="noopener" hidden data-text="shareOrderReference">Open WhatsApp with your order ID</a>
+        <a class="text-link" id="track-order-link" href="track.html" data-text="trackOrder">Track order</a>
         <div class="dialog-actions">
           <a class="button button-light" href="tel:+918839779431"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-text="callShop">Call the shop</span></a>
           <button class="button button-primary" id="send-order" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span data-text="sendOrder">Send via WhatsApp</span></button>

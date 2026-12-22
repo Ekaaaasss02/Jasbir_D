@@ -81,6 +81,7 @@ const text = {
   orderRequestFailed: ['We could not confirm the request. Try again or send your list directly via WhatsApp.', 'अनुरोध की पुष्टि नहीं हो सकी। फिर कोशिश करें या अपनी सूची सीधे WhatsApp पर भेजें।'],
   orderRequestSaved: ['Request received. The shop will confirm your order. Order ID', 'अनुरोध मिल गया। दुकान आपके ऑर्डर की पुष्टि करेगी। ऑर्डर आईडी'],
   orderReference: ['Order ID', 'ऑर्डर आईडी'],
+  trackOrder: ['Track order', 'ऑर्डर की स्थिति देखें'],
   shareOrderReference: ['Open WhatsApp with your order ID', 'ऑर्डर आईडी के साथ WhatsApp खोलें'],
   fulfilment: ['How would you like to get your order?', 'आप ऑर्डर कैसे लेना चाहेंगे?'],
   chooseOptional: ['Choose an option (optional)', 'विकल्प चुनें (ज़रूरी नहीं)'],

@@ -59,6 +59,7 @@ const deliveryArea = document.querySelector('#delivery-area');
 const requestOrderButton = document.querySelector('#submit-order-request');
 const orderRequestStatus = document.querySelector('#order-request-status');
 const orderConfirmation = document.querySelector('#order-confirmation');
+const trackOrderLink = document.querySelector('#track-order-link');
 const sendOrder = document.querySelector('#send-order');
 const notice = document.querySelector('#notice');
 let noticeTimer;
@@ -381,6 +382,7 @@ orderForm.addEventListener('submit', async event => {
 
   confirmedOrderId = undefined;
   orderConfirmation.hidden = true;
+  if (trackOrderLink) trackOrderLink.href = 'track.html';
   const setStatus = key => {
     requestMessage = key;
     orderRequestStatus.textContent = translate(key) + (confirmedOrderId ? ': ' + confirmedOrderId : '');
@@ -418,6 +420,7 @@ orderForm.addEventListener('submit', async event => {
     setStatus('orderRequestSaved');
     orderConfirmation.href = shopWhatsAppUrl([translate('orderReference') + ': ' + confirmedOrderId, '', ...message]);
     orderConfirmation.hidden = false;
+    if (trackOrderLink) trackOrderLink.href = 'track.html?id=' + encodeURIComponent(confirmedOrderId);
     for (const line of snapshot) {
       const current = order.get(line.id);
       if (current && Number(current.quantity) === Number(line.quantity) && current.unit === line.unit) {

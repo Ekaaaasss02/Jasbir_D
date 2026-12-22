@@ -95,6 +95,12 @@ const catalogBackend = (() => {
     return request('/rest/v1/rpc/jd_submit_order', { method: 'POST', body: details });
   }
 
+  function trackOrder(reference, phone) {
+    return request('/rest/v1/rpc/jd_track_order', {
+      method: 'POST', body: { p_reference: reference, p_phone: phone }
+    });
+  }
+
   async function listOrders(token) {
     const fields = 'id,created_at,fulfilment,phone,area,preferred_time,items,status';
     const base = '/rest/v1/jd_orders?select=' + fields + '&order=id.desc';
@@ -159,5 +165,5 @@ const catalogBackend = (() => {
   }
 
   return { configured, list, get, photo, signIn, requireAdmin, signOut, sendPasswordReset, changePassword,
-    write, remove, upload, submitOrder, listOrders, advanceOrder };
+    write, remove, upload, submitOrder, trackOrder, listOrders, advanceOrder };
 })();
