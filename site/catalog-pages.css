@@ -5,6 +5,11 @@
 .product-detail h1, .admin h1, .enquiries-page h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.1; letter-spacing: -.035em; }
 .product-detail h1 { overflow-wrap: break-word; }
 .product-description > p:not(.eyebrow) { margin-block: 15px 22px; color: var(--muted); white-space: pre-line; }
+.product-description .contact-actions { gap: 8px; }
+.product-facts { margin: 0 0 20px; padding: 13px; border: 1px solid var(--line); border-radius: 8px; }
+.product-facts dt { font-weight: 700; }
+.product-facts dd { margin: 0 0 10px; color: var(--muted); white-space: pre-line; }
+.product-facts dd:last-child { margin-bottom: 0; }
 .admin-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 16px; }
 .admin-card { display: grid; gap: 14px; padding: clamp(15px, 3vw, 30px); border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; }
 .admin-card h2 { font-size: 1.7rem; }
@@ -14,7 +19,11 @@
 }
 .admin-card small, #admin-notice, #product-status { color: var(--muted); }
 #admin-notice, #product-status { margin-block: 12px 20px; }
-#login { max-width: 460px; }
+#login, #reset-password { max-width: 460px; }
+.admin-card .admin-check { display: flex; align-items: center; gap: 8px; }
+.admin-check input { width: 19px; height: 19px; accent-color: var(--gold-dark); }
+.admin-product-facts summary { cursor: pointer; font-weight: 600; }
+.admin-product-facts label { margin-top: 9px; }
 #change-password { max-width: 460px; margin-top: 20px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .admin-items { display: grid; gap: 10px; }

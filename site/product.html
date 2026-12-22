@@ -6,11 +6,11 @@
   <title>Products | Jasbir Dairy</title>
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="catalog-pages.css?v=catalog-layout">
-  <script defer src="catalog.js"></script>
+  <link rel="stylesheet" href="catalog-pages.css?v=catalog-extras">
+  <script defer src="catalog.js?v=catalog-extras"></script>
   <script defer src="backend-config.js"></script>
-  <script defer src="catalog-api.js"></script>
-  <script defer src="product.js"></script>
+  <script defer src="catalog-api.js?v=catalog-extras"></script>
+  <script defer src="product.js?v=catalog-extras"></script>
 </head>
 <body>
   <header class="header">
@@ -28,9 +28,11 @@
         <p class="eyebrow dark-eyebrow" id="product-category"></p>
         <h1 id="product-name"></h1>
         <p id="product-description"></p>
+        <dl class="product-facts" id="product-facts" hidden></dl>
         <div class="contact-actions">
           <a class="button button-primary" href="tel:+918839779431" data-text="callShop">Call the shop</a>
           <a class="button button-light" id="product-add" href="index.html#products" data-text="add">Add</a>
+          <a class="button button-light" id="share-product" target="_blank" rel="noopener" data-text="shareProduct">Share on WhatsApp</a>
         </div>
       </div>
     </article>

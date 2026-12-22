@@ -145,6 +145,19 @@ h3 { font-size: clamp(1.45rem, 2.4vw, 2.05rem); line-height: 1.22; font-weight: 
 .catalog-bottom button { margin-top: 20px; }
 .empty-products { padding-block: 8px; color: var(--muted); }
 .catalog-message { margin-block: 14px; color: var(--muted); }
+.featured-section { margin-top: 31px; }
+.featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: 9px; margin-top: 13px; }
+.featured-card { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px; min-height: 68px; border: 1px solid var(--line); border-radius: 8px; background: #f3ead8; }
+.featured-card:hover { border-color: var(--gold-dark); }
+.featured-card img { width: 52px; aspect-ratio: 1; object-fit: cover; border-radius: 5px; }
+.featured-card strong { overflow-wrap: break-word; }
+.featured-card .icon { width: 16px; height: 16px; color: var(--gold-dark); }
+.faq-section { padding-top: 12px; }
+.faq-section h2 { margin-bottom: 18px; }
+.faq-section details { border-top: 1px solid var(--line); padding: 13px 0; }
+.faq-section details:last-child { border-bottom: 1px solid var(--line); }
+.faq-section summary { cursor: pointer; font-weight: 700; }
+.faq-section details p { margin-top: 8px; color: var(--muted); }
 
 .story-section { padding-block: 68px; background: #f1e8d8; border-block: 1px solid #e8dac2; }
 .story-grid { display: grid; grid-template-columns: .75fr 1fr; align-items: center; gap: clamp(26px, 5vw, 65px); }

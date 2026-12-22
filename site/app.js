@@ -47,6 +47,7 @@ const languageButton = document.querySelector('#language');
 const categoryCards = document.querySelector('#category-cards');
 const filters = document.querySelector('#filters');
 const productGrid = document.querySelector('#product-grid');
+const featuredGrid = document.querySelector('#featured-grid');
 const search = document.querySelector('#search');
 const showMore = document.querySelector('#show-more');
 const retryCatalog = document.querySelector('#retry-catalog');
@@ -101,7 +102,26 @@ function updateLanguage() {
   renderCategories();
   renderFilters();
   renderProducts();
+  renderFeatured();
   if (!catalogStatus) renderOrder();
+}
+
+function renderFeatured() {
+  if (!featuredGrid) return;
+  const selections = catalogProducts.filter(product => product.featured);
+  featuredGrid.closest('section').hidden = selections.length === 0;
+  featuredGrid.replaceChildren(...selections.map(product => {
+    const row = element('li');
+    const link = element('a', 'featured-card');
+    link.href = 'product.html?id=' + encodeURIComponent(product.id);
+    const photo = element('img');
+    photo.src = catalogBackend.photo(product);
+    photo.alt = '';
+    photo.loading = 'lazy';
+    link.append(photo, element('strong', '', product[state.language]), icon('diagonal'));
+    row.append(link);
+    return row;
+  }));
 }
 
 function renderCategories() {

@@ -3,7 +3,8 @@ const catalogBackend = (() => {
   const key = backendConfig.publishableKey.trim();
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)
     && /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
-  const columns = 'id,category,en,hi,unit,description_en,description_hi,image_path,revision,position';
+  const columns = 'id,category,en,hi,unit,description_en,description_hi,image_path,revision,position,featured'
+    + ',ingredients_en,ingredients_hi,allergens_en,allergens_hi,storage_en,storage_hi';
   const mimeExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   const illustratedProducts = new Set(products.map(product => product.id));
 
@@ -63,10 +64,7 @@ const catalogBackend = (() => {
     });
     const token = session.access_token;
     try {
-      const allowed = await request('/rest/v1/rpc/jd_is_admin', {
-        method: 'POST', token, body: {}
-      });
-      if (allowed !== true) throw Error('Account is not a catalog administrator');
+      await requireAdmin(token);
       return token;
     } catch (error) {
       await signOut(token).catch(() => {});
@@ -74,8 +72,19 @@ const catalogBackend = (() => {
     }
   }
 
-  function signOut(token) {
-    return request('/auth/v1/logout?scope=local', { method: 'POST', token });
+  async function requireAdmin(token) {
+    const allowed = await request('/rest/v1/rpc/jd_is_admin', { method: 'POST', token, body: {} });
+    if (allowed !== true) throw Error('Account is not a catalog administrator');
+  }
+
+  function signOut(token, scope = 'local') {
+    return request('/auth/v1/logout?scope=' + encodeURIComponent(scope), { method: 'POST', token, discardBody: true });
+  }
+
+  function sendPasswordReset(email, redirect) {
+    return request('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), {
+      method: 'POST', body: { email }, discardBody: true
+    });
   }
 
   function changePassword(token, password) {
@@ -126,5 +135,5 @@ const catalogBackend = (() => {
     return path;
   }
 
-  return { configured, list, get, photo, signIn, signOut, changePassword, write, remove, upload };
+  return { configured, list, get, photo, signIn, requireAdmin, signOut, sendPasswordReset, changePassword, write, remove, upload };
 })();

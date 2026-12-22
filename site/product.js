@@ -33,9 +33,29 @@ function display() {
   photo.src = catalogBackend.photo(item);
   photo.alt = item.image_path ? item[language] : '';
   document.querySelector('#photo-caption').hidden = Boolean(item.image_path);
+  const facts = document.querySelector('#product-facts');
+  const rows = [];
+  for (const key of ['ingredients', 'allergens', 'storage']) {
+    const alternate = language === 'en' ? 'hi' : 'en';
+    const value = item[key + '_' + language];
+    const fallback = item[key + '_' + alternate];
+    if (!value && !fallback) continue;
+    const term = document.createElement('dt');
+    term.textContent = copy(key);
+    const definition = document.createElement('dd');
+    definition.textContent = value || fallback;
+    definition.lang = value ? language : alternate;
+    rows.push(term, definition);
+  }
+  facts.replaceChildren(...rows);
+  facts.hidden = rows.length === 0;
   const add = document.querySelector('#product-add');
   add.textContent = copy('addToList');
   add.href = 'index.html?add=' + encodeURIComponent(item.id) + '#products';
+  const shareUrl = new URL('product.html', location.href);
+  shareUrl.searchParams.set('id', item.id);
+  document.querySelector('#share-product').href = 'https://wa.me/?text='
+    + encodeURIComponent(item[language] + ' | ' + copy('brand') + '\n' + shareUrl.href);
 }
 
 languageControl.addEventListener('click', () => {

@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <title>Catalog admin | Jasbir Dairy</title>
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="catalog-pages.css">
+  <link rel="stylesheet" href="catalog-pages.css?v=catalog-extras">
   <script defer src="catalog.js"></script>
   <script defer src="backend-config.js"></script>
-  <script defer src="catalog-api.js"></script>
-  <script defer src="admin.js"></script>
+  <script defer src="catalog-api.js?v=catalog-extras"></script>
+  <script defer src="admin.js?v=catalog-extras"></script>
 </head>
 <body>
   <header class="header">
@@ -28,11 +29,21 @@
       <label>Email<input name="email" type="email" autocomplete="username" required></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="button button-primary" type="submit">Sign in</button>
+      <button class="button button-light" id="show-reset" type="button">Forgot password?</button>
+    </form>
+    <form id="reset-password" class="admin-card" hidden>
+      <h2>Reset password</h2>
+      <label>Admin email<input name="email" type="email" autocomplete="username" required></label>
+      <button class="button button-primary" type="submit">Email me a reset link</button>
+      <button class="button button-light" id="back-to-login" type="button">Back to sign in</button>
     </form>
     <div id="admin-panel" class="admin-panel" hidden>
       <section class="admin-card">
         <h2>Products</h2>
-        <button class="button button-light" id="new-product" type="button">Add product</button>
+        <div class="contact-actions">
+          <button class="button button-light" id="new-product" type="button">Add product</button>
+          <button class="button button-light" id="backup-catalog" type="button">Download catalog backup</button>
+        </div>
         <ul id="admin-items" class="admin-items"></ul>
       </section>
       <form id="product-form" class="admin-card">
@@ -45,6 +56,16 @@
         </div>
         <label>English description<textarea name="description_en" maxlength="1200" rows="3"></textarea></label>
         <label>Hindi description<textarea name="description_hi" maxlength="1200" lang="hi" rows="3"></textarea></label>
+        <label class="admin-check"><input name="featured" type="checkbox">Feature on the homepage</label>
+        <details class="admin-product-facts">
+          <summary>Ingredients, allergens, and storage</summary>
+          <label>Ingredients in English<textarea name="ingredients_en" maxlength="500" rows="2"></textarea></label>
+          <label>Ingredients in Hindi<textarea name="ingredients_hi" maxlength="500" rows="2" lang="hi"></textarea></label>
+          <label>Allergen information in English<textarea name="allergens_en" maxlength="500" rows="2"></textarea></label>
+          <label>Allergen information in Hindi<textarea name="allergens_hi" maxlength="500" rows="2" lang="hi"></textarea></label>
+          <label>Storage instructions in English<textarea name="storage_en" maxlength="500" rows="2"></textarea></label>
+          <label>Storage instructions in Hindi<textarea name="storage_hi" maxlength="500" rows="2" lang="hi"></textarea></label>
+        </details>
         <label>Product photo <small>JPEG, PNG, or WebP up to 5 MB</small><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <img id="admin-preview" class="admin-preview" alt="" hidden>
         <button class="button button-primary" type="submit">Save product</button>
